@@ -1,7 +1,38 @@
 cmake_minimum_required(VERSION 3.15)
 project(dynamic_axis CXX)
 
+# C++17 standard requirement
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Qt automation for MOC, RCC, UIC
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# Find Qt6 components
+find_package(Qt6 6.2 REQUIRED COMPONENTS 
+    Core 
+    Widgets 
+    OpenGLWidgets 
+    OpenGL
+)
+
+# Create executable
 add_executable(${PROJECT_NAME} src/main.cpp)
 
-find_package(Qt6 REQUIRED COMPONENTS OpenGLWidgets)
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::OpenGLWidgets)
+# Compiler flags
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -Wall -Wextra -Wpedantic
+    $<$<CONFIG:Debug>:-g -O0>
+    $<$<CONFIG:Release>:-O3 -DNDEBUG>
+)
+
+# Link Qt6 libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    Qt6::OpenGL
+)

@@ -608,7 +608,3 @@ Based on dependencies, the recommended implementation order is:**Sprint 1 (Found
 14. DAR-14 (UI Controls)
 
 **Sprint 6 (Quality Assurance):**
-
-15. DAR-15 (Integration Testing)
-
-## Notes
