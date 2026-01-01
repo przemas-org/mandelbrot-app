@@ -56,3 +56,30 @@ target_compile_options(pixel_buffer_tests PRIVATE
 # Discover tests
 gtest_discover_tests(pixel_buffer_tests)
 
+# Create mock_data_provider test executable
+add_executable(mock_data_provider_tests
+    test_mock_data_provider.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/mock_data_provider.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/pixel_buffer.cpp
+)
+
+# Include directories
+target_include_directories(mock_data_provider_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(mock_data_provider_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+)
+
+# Compiler flags for tests
+target_compile_options(mock_data_provider_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(mock_data_provider_tests)
+

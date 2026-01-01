@@ -31,6 +31,7 @@ add_executable(${PROJECT_NAME}
     src/main.cpp
     src/config.cpp
     src/data/pixel_buffer.cpp
+    src/data/mock_data_provider.cpp
 )
 
 # Compiler flags
