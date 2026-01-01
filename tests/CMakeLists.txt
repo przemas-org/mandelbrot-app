@@ -30,3 +30,29 @@ target_compile_options(config_tests PRIVATE
 # Discover tests
 gtest_discover_tests(config_tests)
 
+# Create pixel_buffer test executable
+add_executable(pixel_buffer_tests
+    test_pixel_buffer.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/pixel_buffer.cpp
+)
+
+# Include directories
+target_include_directories(pixel_buffer_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(pixel_buffer_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+)
+
+# Compiler flags for tests
+target_compile_options(pixel_buffer_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(pixel_buffer_tests)
+

@@ -30,6 +30,7 @@ find_package(Qt6 6.2 REQUIRED COMPONENTS
 add_executable(${PROJECT_NAME} 
     src/main.cpp
     src/config.cpp
+    src/data/pixel_buffer.cpp
 )
 
 # Compiler flags
