@@ -1,0 +1,32 @@
+# Find GTest package
+find_package(GTest REQUIRED)
+
+# Include GoogleTest module for test discovery
+include(GoogleTest)
+
+# Create test executable
+add_executable(config_tests
+    test_config.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(config_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(config_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+)
+
+# Compiler flags for tests
+target_compile_options(config_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(config_tests)
+

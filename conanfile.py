@@ -16,9 +16,17 @@ class dynamic_axisRecipe(ConanFile):
 
     # Binary configuration
     settings = "os", "compiler", "build_type", "arch"
+    
+    # Options
+    options = {"build_testing": [True, False]}
+    default_options = {"build_testing": True}
 
     # Sources are located in the same place as this recipe, copy them to the recipe
-    exports_sources = "CMakeLists.txt", "src/*"
+    exports_sources = "CMakeLists.txt", "src/*", "tests/*"
+    
+    def requirements(self):
+        if self.options.build_testing:
+            self.test_requires("gtest/1.14.0")
 
     def layout(self):
         cmake_layout(self)
