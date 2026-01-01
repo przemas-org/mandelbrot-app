@@ -2,10 +2,52 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
+// GLSL Vertex Shader Source
+static const char* vertexShaderSource = R"(
+#version 330 core
+
+layout(location = 0) in vec2 a_position;
+layout(location = 1) in vec2 a_texCoord;
+
+uniform mat4 u_mvpMatrix;
+
+out vec2 v_texCoord;
+
+void main() {
+    gl_Position = u_mvpMatrix * vec4(a_position, 0.0, 1.0);
+    v_texCoord = a_texCoord;
+}
+)";
+
+// GLSL Fragment Shader Source
+static const char* fragmentShaderSource = R"(
+#version 330 core
+
+in vec2 v_texCoord;
+
+uniform sampler2D u_texture;
+
+out vec4 fragColor;
+
+void main() {
+    fragColor = texture(u_texture, v_texCoord);
+}
+)";
 
 ViewportRenderer::ViewportRenderer(QWidget* parent)
     : QOpenGLWidget(parent)
     , m_pixelBuffer()
+    , m_shaderProgram(0)
+    , m_mvpMatrixLoc(-1)
+    , m_textureSamplerLoc(-1)
+    , m_vao(0)
+    , m_vbo(0)
+    , m_ebo(0)
+    , m_texture(0)
+    , m_textureWidth(0)
+    , m_textureHeight(0)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
 }
@@ -14,7 +56,33 @@ ViewportRenderer::~ViewportRenderer() {
     // Make context current for cleanup
     makeCurrent();
     
-    // Future cleanup: delete textures, shaders, buffers (DAR-6)
+    // Delete OpenGL resources
+    if (m_texture) {
+        glDeleteTextures(1, &m_texture);
+        m_texture = 0;
+    }
+    
+    if (m_vbo) {
+        glDeleteBuffers(1, &m_vbo);
+        m_vbo = 0;
+    }
+    
+    if (m_ebo) {
+        glDeleteBuffers(1, &m_ebo);
+        m_ebo = 0;
+    }
+    
+    if (m_vao) {
+        glDeleteVertexArrays(1, &m_vao);
+        m_vao = 0;
+    }
+    
+    if (m_shaderProgram) {
+        glDeleteProgram(m_shaderProgram);
+        m_shaderProgram = 0;
+    }
+    
+    std::cout << "ViewportRenderer: OpenGL resources cleaned up" << std::endl;
     
     doneCurrent();
 }
@@ -43,11 +111,80 @@ void ViewportRenderer::initializeGL() {
     // Initialize OpenGL state
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);  // Dark gray background
     
-    // Future initialization (DAR-6):
-    // - Compile and link shaders
-    // - Create vertex buffer objects for quad geometry
-    // - Create texture object
-    // - Set texture parameters
+    // === DAR-6: Shader Compilation ===
+    std::cout << "Compiling shaders..." << std::endl;
+    GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexShaderSource);
+    GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentShaderSource);
+    linkShaderProgram(vertexShader, fragmentShader);
+    
+    // Clean up shader objects (no longer needed after linking)
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+    checkGLError("shader compilation");
+    
+    // === DAR-6: Quad Geometry Setup ===
+    std::cout << "Setting up quad geometry..." << std::endl;
+    
+    // Quad vertices (position + texture coordinates, interleaved)
+    // Format: [x, y, u, v] per vertex
+    float vertices[] = {
+        // Position (NDC)  Texture Coords
+        -1.0f,  1.0f,     0.0f, 0.0f,  // Top-left
+         1.0f,  1.0f,     1.0f, 0.0f,  // Top-right
+         1.0f, -1.0f,     1.0f, 1.0f,  // Bottom-right
+        -1.0f, -1.0f,     0.0f, 1.0f   // Bottom-left
+    };
+    
+    // Indices for two triangles forming a quad
+    unsigned int indices[] = {
+        0, 1, 2,  // First triangle
+        2, 3, 0   // Second triangle
+    };
+    
+    // Generate and bind VAO
+    glGenVertexArrays(1, &m_vao);
+    glBindVertexArray(m_vao);
+    
+    // Generate and bind VBO
+    glGenBuffers(1, &m_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    
+    // Generate and bind EBO
+    glGenBuffers(1, &m_ebo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+    
+    // Configure vertex attributes
+    // Position attribute (location = 0)
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+    
+    // Texture coordinate attribute (location = 1)
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    
+    // Unbind VAO (good practice)
+    glBindVertexArray(0);
+    checkGLError("geometry setup");
+    
+    // === DAR-6: Texture Creation ===
+    std::cout << "Creating texture..." << std::endl;
+    glGenTextures(1, &m_texture);
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    
+    // Set texture parameters for bilinear interpolation
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    
+    // Initialize texture dimensions to zero (no texture data yet)
+    m_textureWidth = 0;
+    m_textureHeight = 0;
+    
+    glBindTexture(GL_TEXTURE_2D, 0);
+    checkGLError("texture creation");
     
     std::cout << "ViewportRenderer: OpenGL initialization successful" << std::endl;
 }
@@ -56,11 +193,34 @@ void ViewportRenderer::paintGL() {
     // Clear the viewport to background color
     glClear(GL_COLOR_BUFFER_BIT);
     
-    // Future rendering (DAR-6):
-    // - Bind shader program
-    // - Bind texture with current pixel buffer data
-    // - Set transformation matrix uniforms
-    // - Draw textured quad
+    // Skip rendering if no texture data uploaded yet
+    if (m_textureWidth <= 0 || m_textureHeight <= 0) {
+        return;
+    }
+    
+    // Use shader program
+    glUseProgram(m_shaderProgram);
+    
+    // Set MVP matrix (identity for now, DAR-7 will populate with proper transformation)
+    float identityMatrix[16] = {
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f
+    };
+    glUniformMatrix4fv(m_mvpMatrixLoc, 1, GL_FALSE, identityMatrix);
+    
+    // Bind texture to texture unit 0
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    glUniform1i(m_textureSamplerLoc, 0);
+    
+    // Draw textured quad
+    glBindVertexArray(m_vao);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+    glBindVertexArray(0);
+    
+    checkGLError("paintGL");
 }
 
 void ViewportRenderer::resizeGL(int w, int h) {
@@ -73,15 +233,127 @@ void ViewportRenderer::resizeGL(int w, int h) {
 }
 
 void ViewportRenderer::updatePixelBuffer(const PixelBuffer& buffer) {
+    // Make context current for OpenGL operations
+    makeCurrent();
+    
     // Make a thread-safe copy of the pixel buffer
     // PixelBuffer's copy constructor handles mutex locking
     m_pixelBuffer = buffer;
     
-    // Future implementation (DAR-6):
-    // - Upload pixel data to OpenGL texture
-    // - Handle texture resize if dimensions changed
+    // Get buffer dimensions and data
+    int width = m_pixelBuffer.getWidth();
+    int height = m_pixelBuffer.getHeight();
+    std::vector<uint8_t> data = m_pixelBuffer.getData();
+    
+    // Skip if buffer is empty
+    if (width <= 0 || height <= 0 || data.empty()) {
+        doneCurrent();
+        return;
+    }
+    
+    // Bind texture for upload
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    
+    // Check if texture needs to be resized
+    if (width != m_textureWidth || height != m_textureHeight) {
+        // Allocate new texture storage
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, 
+                     GL_RGB, GL_UNSIGNED_BYTE, data.data());
+        m_textureWidth = width;
+        m_textureHeight = height;
+        std::cout << "Texture resized and uploaded: " << width << "×" << height << std::endl;
+    } else {
+        // Update existing texture (faster path)
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height,
+                        GL_RGB, GL_UNSIGNED_BYTE, data.data());
+    }
+    
+    glBindTexture(GL_TEXTURE_2D, 0);
+    checkGLError("updatePixelBuffer");
+    
+    doneCurrent();
     
     // Trigger a repaint
     update();
+}
+
+GLuint ViewportRenderer::compileShader(GLenum type, const char* source) {
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+    
+    // Check compilation status
+    GLint success = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    
+    if (!success) {
+        GLint logLength = 0;
+        glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLength);
+        
+        std::vector<char> errorLog(logLength);
+        glGetShaderInfoLog(shader, logLength, &logLength, errorLog.data());
+        
+        std::string shaderType = (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment";
+        std::string error = shaderType + " shader compilation failed:\n" + 
+                          std::string(errorLog.data());
+        
+        glDeleteShader(shader);
+        std::cerr << error << std::endl;
+        throw std::runtime_error(error);
+    }
+    
+    std::cout << "Shader compiled successfully (type: " << type << ")" << std::endl;
+    return shader;
+}
+
+void ViewportRenderer::linkShaderProgram(GLuint vertexShader, GLuint fragmentShader) {
+    m_shaderProgram = glCreateProgram();
+    glAttachShader(m_shaderProgram, vertexShader);
+    glAttachShader(m_shaderProgram, fragmentShader);
+    glLinkProgram(m_shaderProgram);
+    
+    // Check linking status
+    GLint success = 0;
+    glGetProgramiv(m_shaderProgram, GL_LINK_STATUS, &success);
+    
+    if (!success) {
+        GLint logLength = 0;
+        glGetProgramiv(m_shaderProgram, GL_INFO_LOG_LENGTH, &logLength);
+        
+        std::vector<char> errorLog(logLength);
+        glGetProgramInfoLog(m_shaderProgram, logLength, &logLength, errorLog.data());
+        
+        std::string error = "Shader program linking failed:\n" + 
+                          std::string(errorLog.data());
+        
+        glDeleteProgram(m_shaderProgram);
+        m_shaderProgram = 0;
+        std::cerr << error << std::endl;
+        throw std::runtime_error(error);
+    }
+    
+    // Get uniform locations
+    m_mvpMatrixLoc = glGetUniformLocation(m_shaderProgram, "u_mvpMatrix");
+    m_textureSamplerLoc = glGetUniformLocation(m_shaderProgram, "u_texture");
+    
+    if (m_mvpMatrixLoc == -1 || m_textureSamplerLoc == -1) {
+        std::cerr << "Warning: Could not find shader uniform locations" << std::endl;
+        std::cerr << "  u_mvpMatrix location: " << m_mvpMatrixLoc << std::endl;
+        std::cerr << "  u_texture location: " << m_textureSamplerLoc << std::endl;
+    }
+    
+    std::cout << "Shader program linked successfully" << std::endl;
+}
+
+void ViewportRenderer::checkGLError(const char* operation) {
+#ifdef QT_DEBUG
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR) {
+        std::cerr << "OpenGL error after " << operation 
+                  << ": 0x" << std::hex << err << std::dec << std::endl;
+    }
+#else
+    (void)operation;  // Suppress unused parameter warning in release builds
+#endif
 }
 
