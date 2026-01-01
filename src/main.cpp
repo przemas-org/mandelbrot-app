@@ -1,8 +1,19 @@
 #include <QApplication>
 #include <QMainWindow>
 #include <QOpenGLWidget>
+#include "config.h"
+#include <cstdlib>
 
 int main(int argc, char *argv[]) {
+    // Load and validate configuration
+    AppConfig config = AppConfig::createDefault();
+    std::string errorMessage;
+    
+    if (!config.validate(errorMessage)) {
+        AppConfig::printErrorToStderr(errorMessage);
+        return EXIT_FAILURE;
+    }
+    
     QApplication app(argc, argv);
     
     // Create main window
@@ -13,8 +24,8 @@ int main(int argc, char *argv[]) {
     QOpenGLWidget* glWidget = new QOpenGLWidget(&window);
     window.setCentralWidget(glWidget);
     
-    // Set fixed window size (800x800 viewport)
-    window.setFixedSize(800, 800);
+    // Set fixed window size using configuration
+    window.setFixedSize(config.viewportWidth, config.viewportHeight);
     window.show();
     
     return app.exec();

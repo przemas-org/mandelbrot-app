@@ -20,7 +20,10 @@ find_package(Qt6 6.2 REQUIRED COMPONENTS
 )
 
 # Create executable
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} 
+    src/main.cpp
+    src/config.cpp
+)
 
 # Compiler flags
 target_compile_options(${PROJECT_NAME} PRIVATE
