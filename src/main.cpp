@@ -1,15 +1,12 @@
 #include <QApplication>
-#include <QMainWindow>
 #include <QSurfaceFormat>
 #include <QOpenGLContext>
 #include <QOffscreenSurface>
 #include "config.h"
-#include "rendering/viewport_renderer.h"
-#include "data/pixel_buffer.h"
+#include "ui/main_window.h"
 #include "data/mock_data_provider.h"
 #include <cstdlib>
 #include <iostream>
-#include <chrono>
 
 
 int main(int argc, char *argv[]) {
@@ -89,30 +86,22 @@ int main(int argc, char *argv[]) {
     }
     testContext.doneCurrent();
     
-    // Create main window
-    QMainWindow window;
-    window.setWindowTitle("Dynamic Axis Rendering - DAR-12 Worker Thread");
-    
     // Create MockDataProvider with simulated delay (100-300ms)
     MockDataProvider* dataProvider = new MockDataProvider(100, 300);
     
-    // Create ViewportRenderer with error handling
+    // Create main window with error handling
     try {
-        ViewportRenderer* renderer = new ViewportRenderer(&window, config, dataProvider);
-        window.setCentralWidget(renderer);
+        MainWindow mainWindow(config, dataProvider);
+        mainWindow.show();
         
-        // Set fixed window size using configuration
-        window.setFixedSize(config.viewportWidth, config.viewportHeight);
-        window.show();
-        
-        std::cout << "\n=== DAR-12 Worker Thread Testing ===" << std::endl;
+        std::cout << "\n=== Dynamic Axis Rendering ===" << std::endl;
         std::cout << "Interactive testing enabled:" << std::endl;
         std::cout << "1. Use mouse wheel to zoom in/out" << std::endl;
         std::cout << "2. Click and drag to pan" << std::endl;
         std::cout << "3. Data will refresh automatically 1.5s after you stop interacting" << std::endl;
         std::cout << "4. UI should remain responsive during data generation" << std::endl;
         std::cout << "5. New interactions cancel pending data generation" << std::endl;
-        std::cout << "=====================================\n" << std::endl;
+        std::cout << "===================================\n" << std::endl;
         
         return app.exec();
     } catch (const std::exception& e) {
