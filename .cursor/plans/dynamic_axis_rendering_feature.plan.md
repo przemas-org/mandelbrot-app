@@ -50,7 +50,6 @@ The application targets use cases where pixel data represents computed visualiza
 
 ### 3.5 User Interface Controls
 
-- **Zoom Controls**: Slider for zoom in/out
 - **Coordinate Display**: Real-time display of current viewport bounds (X_min, X_max, Y_min, Y_max)
 - **Reset Button**: Return to default coordinate range and zoom level
 - **Fixed Viewport Size**: Non-resizable window to ensure data dimensions always match
@@ -433,6 +432,5 @@ This feature will be implemented in the following phases:**Phase 1: Core Renderi
 
 **Phase 7: UI Controls**
 
-- Add zoom control buttons/slider
 - Implement coordinate display widget
 - Add reset to default button

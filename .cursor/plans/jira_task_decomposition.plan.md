@@ -430,13 +430,9 @@ Dependencies: DAR-5, DAR-6, DAR-11, DAR-12---
 
 ## DAR-14: UI Controls (Zoom, Reset, Coordinate Display)
 
-**Summary:** Implement UI controls for zoom, reset, and coordinate information display**Description:**You need to add interactive UI controls that provide manual zoom control and viewport information display.Implementation Requirements:
+**Summary:** Implement UI controls for reset, and coordinate information display**Description:**You need to add interactive UI controls that provide manual zoom control and viewport information display.Implementation Requirements:
 
 - Add these controls to `MainWindow` layout:
-- **Zoom Slider**: Horizontal slider for manual zoom in/out
-    - Map slider position to log scale zoom levels
-    - Update `ViewportState` when slider changes
-    - Synchronize slider position when mouse wheel zoom occurs
 - **Coordinate Display**: Read-only text fields showing current viewport bounds
     - Display: "X: [xMin, xMax]  Y: [yMin, yMax]"
     - Update in real-time during zoom/pan operations
@@ -444,17 +440,14 @@ Dependencies: DAR-5, DAR-6, DAR-11, DAR-12---
 - **Reset Button**: Button to return to default view
     - Call `ViewportState::reset()`
     - Trigger immediate data refresh with default bounds
-    - Reset zoom slider position
-- Position controls in toolbar or side panel (not overlaying viewport)
+- Position controls in toolbar (not overlaying viewport)
 - Connect controls to appropriate signals:
-- Slider value changed → update zoom
 - Reset button clicked → reset state and request data
 - ViewportState changed → update coordinate display
 - Ensure controls don't block or slow down interaction
 
 Acceptance Criteria:
 
-- Zoom slider controls zoom level (synchronized with mouse wheel)
 - Coordinate display updates in real-time during zoom/pan
 - Reset button returns to default view (X[-2.0, 1.0], Y[-1.5, 1.5])
 - All controls are visually clear and properly labeled
@@ -464,7 +457,6 @@ Acceptance Criteria:
 Testing Requirements:
 
 - Manual functional testing: Exercise all controls, verify behavior
-- Integration test: Verify zoom slider ↔ mouse wheel synchronization
 - Integration test: Reset button restores exact default state
 - Unit tests: Coordinate formatting (verify decimal precision)
 
@@ -606,5 +598,3 @@ Based on dependencies, the recommended implementation order is:**Sprint 1 (Found
 12. DAR-12 (Worker Thread)
 13. DAR-13 (Main Window)
 14. DAR-14 (UI Controls)
-
-**Sprint 6 (Quality Assurance):**
