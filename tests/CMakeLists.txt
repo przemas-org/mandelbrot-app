@@ -228,3 +228,34 @@ target_compile_options(data_refresh_manager_tests PRIVATE
 # Discover tests
 gtest_discover_tests(data_refresh_manager_tests)
 
+# Create data_worker test executable
+add_executable(data_worker_tests
+    test_data_worker.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/data_worker.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/mock_data_provider.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/pixel_buffer.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(data_worker_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries (including pthread for threading)
+target_link_libraries(data_worker_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+    Qt6::Widgets
+    pthread
+)
+
+# Compiler flags for tests
+target_compile_options(data_worker_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(data_worker_tests)
+

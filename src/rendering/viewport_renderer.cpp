@@ -38,7 +38,7 @@ void main() {
 }
 )";
 
-ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
+ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config, IDataProvider* dataProvider)
     : QOpenGLWidget(parent)
     , m_pixelBuffer()
     , m_shaderProgram(0)
@@ -58,6 +58,7 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
     , m_isPanning(false)
     , m_lastMousePos(0, 0)
     , m_refreshManager(nullptr)
+    , m_dataWorker(nullptr)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
     // Synchronize CoordinateMapper with initial ViewportState
@@ -70,6 +71,20 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
     // Create DataRefreshManager (DAR-11)
     // Parent is 'this' so Qt ownership will handle cleanup
     m_refreshManager = new DataRefreshManager(&m_viewportState, config, this);
+    
+    // Create DataWorker (DAR-12)
+    // Parent is 'this' so Qt ownership will handle cleanup
+    m_dataWorker = new DataWorker(dataProvider, config.viewportWidth, config.viewportHeight, this);
+    
+    // Connect DataRefreshManager to DataWorker
+    connect(m_refreshManager, &DataRefreshManager::refreshRequested,
+            m_dataWorker, &DataWorker::requestGeneration);
+    
+    // Connect DataWorker to ViewportRenderer
+    connect(m_dataWorker, &DataWorker::dataReady,
+            this, &ViewportRenderer::updatePixelBuffer);
+    connect(m_dataWorker, &DataWorker::generationError,
+            this, &ViewportRenderer::onGenerationError);
 }
 
 ViewportRenderer::~ViewportRenderer() {
@@ -388,6 +403,20 @@ const DataRefreshManager* ViewportRenderer::getRefreshManager() const {
     return m_refreshManager;
 }
 
+DataWorker* ViewportRenderer::getDataWorker() {
+    return m_dataWorker;
+}
+
+const DataWorker* ViewportRenderer::getDataWorker() const {
+    return m_dataWorker;
+}
+
+void ViewportRenderer::onGenerationError(const QString& errorMessage) {
+    // Log error to stderr
+    std::cerr << "Data generation error: " << errorMessage.toStdString() << std::endl;
+    // Keep displaying the old buffer - don't clear or crash
+}
+
 void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     // Get wheel delta (typically ±120 per notch on most mice)
     int wheelDelta = event->angleDelta().y();
@@ -427,6 +456,9 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
 void ViewportRenderer::mousePressEvent(QMouseEvent* event) {
     // Only handle left button for panning
     if (event->button() == Qt::LeftButton) {
+        // Cancel any pending data generation when interaction starts (DAR-12)
+        m_dataWorker->cancelCurrentRequest();
+        
         m_isPanning = true;
         m_lastMousePos = event->pos();
         

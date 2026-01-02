@@ -9,9 +9,11 @@
 #include "../interaction/viewport_state.h"
 #include "coordinate_mapper.h"
 #include "../data/data_refresh_manager.h"
+#include "../data/data_worker.h"
 
 // Forward declarations
 struct AppConfig;
+class IDataProvider;
 
 /**
  * @brief OpenGL rendering widget for displaying pixel buffers
@@ -44,8 +46,9 @@ public:
      * @brief Constructor
      * @param parent Parent widget (typically QMainWindow)
      * @param config Application configuration for viewport initialization
+     * @param dataProvider Data provider for background generation (not owned)
      */
-    explicit ViewportRenderer(QWidget* parent, const AppConfig& config);
+    explicit ViewportRenderer(QWidget* parent, const AppConfig& config, IDataProvider* dataProvider);
     
     /**
      * @brief Destructor
@@ -92,6 +95,18 @@ public:
      * @return Const pointer to the data refresh manager
      */
     const DataRefreshManager* getRefreshManager() const;
+    
+    /**
+     * @brief Get data worker for testing and integration
+     * @return Pointer to the data worker
+     */
+    DataWorker* getDataWorker();
+    
+    /**
+     * @brief Get data worker for testing and integration (const version)
+     * @return Const pointer to the data worker
+     */
+    const DataWorker* getDataWorker() const;
 
 protected:
     /**
@@ -247,6 +262,16 @@ private:
     
     // Data refresh management (DAR-11)
     DataRefreshManager* m_refreshManager;  ///< Manages debounced refresh requests (owned)
+    
+    // Background data generation (DAR-12)
+    DataWorker* m_dataWorker;  ///< Background worker for data generation (owned)
+    
+private slots:
+    /**
+     * @brief Handle data generation errors
+     * @param errorMessage Error message from worker
+     */
+    void onGenerationError(const QString& errorMessage);
 };
 
 #endif // VIEWPORT_RENDERER_H
