@@ -4,6 +4,7 @@
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions_3_3_Core>
 #include "../data/pixel_buffer.h"
+#include "coordinate_mapper.h"
 
 /**
  * @brief OpenGL rendering widget for displaying pixel buffers
@@ -35,8 +36,16 @@ public:
     /**
      * @brief Constructor
      * @param parent Parent widget (typically QMainWindow)
+     * @param initialXMin Minimum X coordinate of initial world bounds
+     * @param initialXMax Maximum X coordinate of initial world bounds
+     * @param initialYMin Minimum Y coordinate of initial world bounds
+     * @param initialYMax Maximum Y coordinate of initial world bounds
      */
-    explicit ViewportRenderer(QWidget* parent = nullptr);
+    explicit ViewportRenderer(QWidget* parent = nullptr,
+                            double initialXMin = -2.0,
+                            double initialXMax = 1.0,
+                            double initialYMin = -1.5,
+                            double initialYMax = 1.5);
     
     /**
      * @brief Destructor
@@ -59,6 +68,18 @@ public:
      * @param buffer The new pixel buffer to display
      */
     void updatePixelBuffer(const PixelBuffer& buffer);
+    
+    /**
+     * @brief Get coordinate mapper for coordinate transformations
+     * @return Reference to the coordinate mapper
+     */
+    CoordinateMapper& getCoordinateMapper();
+    
+    /**
+     * @brief Get coordinate mapper for coordinate transformations (const version)
+     * @return Const reference to the coordinate mapper
+     */
+    const CoordinateMapper& getCoordinateMapper() const;
 
 protected:
     /**
@@ -134,6 +155,9 @@ private:
     GLuint m_texture;      ///< OpenGL texture object
     int m_textureWidth;    ///< Current texture width
     int m_textureHeight;   ///< Current texture height
+    
+    // Coordinate mapping (DAR-7)
+    CoordinateMapper m_coordinateMapper;  ///< Coordinate transformation manager
 };
 
 #endif // VIEWPORT_RENDERER_H

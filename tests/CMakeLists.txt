@@ -83,3 +83,29 @@ target_compile_options(mock_data_provider_tests PRIVATE
 # Discover tests
 gtest_discover_tests(mock_data_provider_tests)
 
+# Create coordinate_mapper test executable
+add_executable(coordinate_mapper_tests
+    test_coordinate_mapper.cpp
+    ${CMAKE_SOURCE_DIR}/src/rendering/coordinate_mapper.cpp
+)
+
+# Include directories
+target_include_directories(coordinate_mapper_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(coordinate_mapper_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+)
+
+# Compiler flags for tests
+target_compile_options(coordinate_mapper_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(coordinate_mapper_tests)
+

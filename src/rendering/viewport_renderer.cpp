@@ -36,7 +36,11 @@ void main() {
 }
 )";
 
-ViewportRenderer::ViewportRenderer(QWidget* parent)
+ViewportRenderer::ViewportRenderer(QWidget* parent,
+                                   double initialXMin,
+                                   double initialXMax,
+                                   double initialYMin,
+                                   double initialYMax)
     : QOpenGLWidget(parent)
     , m_pixelBuffer()
     , m_shaderProgram(0)
@@ -48,6 +52,7 @@ ViewportRenderer::ViewportRenderer(QWidget* parent)
     , m_texture(0)
     , m_textureWidth(0)
     , m_textureHeight(0)
+    , m_coordinateMapper(initialXMin, initialXMax, initialYMin, initialYMax, 800, 800)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
 }
@@ -201,14 +206,10 @@ void ViewportRenderer::paintGL() {
     // Use shader program
     glUseProgram(m_shaderProgram);
     
-    // Set MVP matrix (identity for now, DAR-7 will populate with proper transformation)
-    float identityMatrix[16] = {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    };
-    glUniformMatrix4fv(m_mvpMatrixLoc, 1, GL_FALSE, identityMatrix);
+    // Set MVP matrix from coordinate mapper (DAR-7)
+    float mvpMatrix[16];
+    m_coordinateMapper.calculateViewMatrix(mvpMatrix);
+    glUniformMatrix4fv(m_mvpMatrixLoc, 1, GL_FALSE, mvpMatrix);
     
     // Bind texture to texture unit 0
     glActiveTexture(GL_TEXTURE0);
@@ -227,9 +228,8 @@ void ViewportRenderer::resizeGL(int w, int h) {
     // Update OpenGL viewport to match widget size
     glViewport(0, 0, w, h);
     
-    // Future updates (DAR-7):
-    // - Update projection matrix
-    // - Recalculate aspect ratio if needed
+    // Update coordinate mapper with new viewport dimensions (DAR-7)
+    m_coordinateMapper.setViewportSize(w, h);
 }
 
 void ViewportRenderer::updatePixelBuffer(const PixelBuffer& buffer) {
@@ -355,5 +355,13 @@ void ViewportRenderer::checkGLError(const char* operation) {
 #else
     (void)operation;  // Suppress unused parameter warning in release builds
 #endif
+}
+
+CoordinateMapper& ViewportRenderer::getCoordinateMapper() {
+    return m_coordinateMapper;
+}
+
+const CoordinateMapper& ViewportRenderer::getCoordinateMapper() const {
+    return m_coordinateMapper;
 }
 
