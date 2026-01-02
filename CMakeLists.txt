@@ -34,6 +34,7 @@ add_executable(${PROJECT_NAME}
     src/data/mock_data_provider.cpp
     src/rendering/viewport_renderer.cpp
     src/rendering/coordinate_mapper.cpp
+    src/interaction/viewport_state.cpp
 )
 
 # Compiler flags

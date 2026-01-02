@@ -109,3 +109,31 @@ target_compile_options(coordinate_mapper_tests PRIVATE
 # Discover tests
 gtest_discover_tests(coordinate_mapper_tests)
 
+# Create viewport_state test executable
+add_executable(viewport_state_tests
+    test_viewport_state.cpp
+    ${CMAKE_SOURCE_DIR}/src/interaction/viewport_state.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(viewport_state_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries (including pthread for thread safety tests)
+target_link_libraries(viewport_state_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+    pthread
+)
+
+# Compiler flags for tests
+target_compile_options(viewport_state_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(viewport_state_tests)
+
