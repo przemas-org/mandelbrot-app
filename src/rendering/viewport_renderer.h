@@ -107,6 +107,20 @@ public:
      * @return Const pointer to the data worker
      */
     const DataWorker* getDataWorker() const;
+    
+    /**
+     * @brief Reset viewport to initial configuration
+     * 
+     * Resets the viewport to its initial state:
+     * - Zoom level = 1.0
+     * - Pan offset = (0.0, 0.0)
+     * - Bounds = initial bounds from config
+     * - Triggers immediate data refresh
+     * - Emits viewportStateChanged signal
+     * 
+     * Called by MainWindow reset button (DAR-14).
+     */
+    void resetViewport();
 
 protected:
     /**
@@ -265,6 +279,20 @@ private:
     
     // Background data generation (DAR-12)
     DataWorker* m_dataWorker;  ///< Background worker for data generation (owned)
+    
+signals:
+    /**
+     * @brief Signal emitted when viewport state changes (zoom/pan/reset)
+     * @param xMin Minimum X coordinate of visible area
+     * @param xMax Maximum X coordinate of visible area
+     * @param yMin Minimum Y coordinate of visible area
+     * @param yMax Maximum Y coordinate of visible area
+     * @param zoomLevel Current zoom level (1.0 = default, 2.0 = 2× magnification)
+     * 
+     * Emitted after viewport transformations to update UI coordinate display.
+     * Connected to MainWindow for real-time coordinate updates (DAR-14).
+     */
+    void viewportStateChanged(double xMin, double xMax, double yMin, double yMax, double zoomLevel);
     
 private slots:
     /**

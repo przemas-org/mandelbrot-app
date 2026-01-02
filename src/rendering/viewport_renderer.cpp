@@ -411,6 +411,26 @@ const DataWorker* ViewportRenderer::getDataWorker() const {
     return m_dataWorker;
 }
 
+void ViewportRenderer::resetViewport() {
+    // Reset ViewportState to initial configuration
+    m_viewportState.reset();
+    
+    // Synchronize CoordinateMapper with reset ViewportState
+    syncCoordinateMapper();
+    
+    // Trigger immediate data refresh (skip debounce timer)
+    m_refreshManager->triggerRefresh();
+    
+    // Trigger repaint
+    update();
+    
+    // Emit viewport state changed signal for UI updates (DAR-14)
+    double xMin, xMax, yMin, yMax;
+    m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
+    double zoomLevel = m_viewportState.getZoomLevel();
+    emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
+}
+
 void ViewportRenderer::onGenerationError(const QString& errorMessage) {
     // Log error to stderr
     std::cerr << "Data generation error: " << errorMessage.toStdString() << std::endl;
@@ -449,6 +469,12 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     // Trigger repaint for immediate visual feedback
     update();
     
+    // Emit viewport state changed signal for UI updates (DAR-14)
+    double xMin, xMax, yMin, yMax;
+    m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
+    double zoomLevel = m_viewportState.getZoomLevel();
+    emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
+
     // Accept the event
     event->accept();
 }
@@ -503,6 +529,12 @@ void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
     
     // Trigger repaint for smooth visual feedback
     update();
+    
+    // Emit viewport state changed signal for UI updates (DAR-14)
+    double xMin, xMax, yMin, yMax;
+    m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
+    double zoomLevel = m_viewportState.getZoomLevel();
+    emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
     
     // Update last position for next delta calculation
     m_lastMousePos = currentPos;

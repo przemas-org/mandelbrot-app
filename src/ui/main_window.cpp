@@ -2,15 +2,23 @@
 #include "../config.h"
 #include "../rendering/viewport_renderer.h"
 #include "../data/data_provider.h"
+#include "../interaction/viewport_state.h"
 #include <QMenuBar>
 #include <QMenu>
 #include <QAction>
 #include <QStatusBar>
+#include <QToolBar>
+#include <QLabel>
+#include <QPushButton>
 #include <stdexcept>
 
 MainWindow::MainWindow(const AppConfig& config, IDataProvider* dataProvider, QWidget* parent)
     : QMainWindow(parent)
     , m_viewportRenderer(nullptr)
+    , m_toolbar(nullptr)
+    , m_coordinateLabel(nullptr)
+    , m_zoomLabel(nullptr)
+    , m_resetButton(nullptr)
 {
     // Set window title
     setWindowTitle("Dynamic Axis Rendering");
@@ -29,9 +37,18 @@ MainWindow::MainWindow(const AppConfig& config, IDataProvider* dataProvider, QWi
     // Use viewport dimensions for the central widget area
     setFixedSize(config.viewportWidth, config.viewportHeight);
     
-    // Set up menu bar and status bar
+    // Set up menu bar, toolbar, and status bar
     setupMenuBar();
+    setupToolBar();
     setupStatusBar();
+    
+    // Connect ViewportRenderer signals to MainWindow slots (DAR-14)
+    connect(m_viewportRenderer, &ViewportRenderer::viewportStateChanged,
+            this, &MainWindow::updateCoordinateDisplay);
+    
+    // Initialize coordinate display with initial bounds from config (zoom level = 1.0)
+    updateCoordinateDisplay(config.initialXMin, config.initialXMax, 
+                           config.initialYMin, config.initialYMax, 1.0);
     
     // Connect ViewportRenderer error signals to status bar
     // Note: ViewportRenderer has a private slot onGenerationError that handles
@@ -75,5 +92,64 @@ void MainWindow::setupMenuBar() {
 void MainWindow::setupStatusBar() {
     // Create status bar (Qt automatically adds it to the window)
     statusBar()->showMessage(tr("Ready"));
+}
+
+void MainWindow::setupToolBar() {
+    // Create toolbar (DAR-14)
+    m_toolbar = addToolBar(tr("Controls"));
+    m_toolbar->setMovable(false);  // Keep toolbar fixed in position
+    
+    // Create coordinate display label
+    m_coordinateLabel = new QLabel(this);
+    m_coordinateLabel->setMinimumWidth(400);  // Prevent layout jumping during updates
+    m_coordinateLabel->setStyleSheet("QLabel { padding: 5px; }");
+    m_coordinateLabel->setToolTip(tr("Current viewport coordinate bounds"));
+    m_toolbar->addWidget(m_coordinateLabel);
+    
+    // Add spacer for better layout
+    QWidget* spacer1 = new QWidget(this);
+    spacer1->setMinimumWidth(20);
+    m_toolbar->addWidget(spacer1);
+    
+    // Create zoom level display label
+    m_zoomLabel = new QLabel(this);
+    m_zoomLabel->setMinimumWidth(100);  // Prevent layout jumping during updates
+    m_zoomLabel->setStyleSheet("QLabel { padding: 5px; }");
+    m_zoomLabel->setToolTip(tr("Current zoom level"));
+    m_toolbar->addWidget(m_zoomLabel);
+    
+    // Add spacer for better layout
+    QWidget* spacer2 = new QWidget(this);
+    spacer2->setMinimumWidth(20);
+    m_toolbar->addWidget(spacer2);
+    
+    // Create reset button
+    m_resetButton = new QPushButton(tr("Reset View"), this);
+    m_resetButton->setToolTip(tr("Reset viewport to initial configuration"));
+    m_resetButton->setStyleSheet("QPushButton { padding: 5px 15px; }");
+    connect(m_resetButton, &QPushButton::clicked, this, &MainWindow::handleResetButton);
+    m_toolbar->addWidget(m_resetButton);
+}
+
+void MainWindow::updateCoordinateDisplay(double xMin, double xMax, double yMin, double yMax, double zoomLevel) {
+    // Format coordinates with 3 decimal places (DAR-14)
+    QString coordText = QString("X: [%1, %2]  Y: [%3, %4]")
+        .arg(xMin, 0, 'f', 3)
+        .arg(xMax, 0, 'f', 3)
+        .arg(yMin, 0, 'f', 3)
+        .arg(yMax, 0, 'f', 3);
+    
+    m_coordinateLabel->setText(coordText);
+    
+    // Format zoom level with 2 decimal places
+    QString zoomText = QString("Zoom: %1×").arg(zoomLevel, 0, 'f', 2);
+    m_zoomLabel->setText(zoomText);
+}
+
+void MainWindow::handleResetButton() {
+    // Reset viewport to initial configuration (DAR-14)
+    if (m_viewportRenderer) {
+        m_viewportRenderer->resetViewport();
+    }
 }
 
