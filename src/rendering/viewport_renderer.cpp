@@ -55,10 +55,16 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
                         config.initialYMin, config.initialYMax, 
                         config.viewportWidth, config.viewportHeight)
     , m_zoomStepFactor(config.zoomStepFactor)
+    , m_isPanning(false)
+    , m_lastMousePos(0, 0)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
     // Synchronize CoordinateMapper with initial ViewportState
     syncCoordinateMapper();
+    
+    // Set default cursor for pan interaction (DAR-10)
+    setCursor(Qt::OpenHandCursor);
+    setMouseTracking(true);  // Enable mouse move events without button press
 }
 
 ViewportRenderer::~ViewportRenderer() {
@@ -400,6 +406,72 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     
     // Accept the event
     event->accept();
+}
+
+void ViewportRenderer::mousePressEvent(QMouseEvent* event) {
+    // Only handle left button for panning
+    if (event->button() == Qt::LeftButton) {
+        m_isPanning = true;
+        m_lastMousePos = event->pos();
+        
+        // Update interaction mode to PANNING
+        m_viewportState.setInteractionMode(InteractionMode::PANNING);
+        
+        // Change cursor to closed hand to indicate active dragging
+        setCursor(Qt::ClosedHandCursor);
+        
+        event->accept();
+    }
+}
+
+void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
+    // Only process if actively panning
+    if (!m_isPanning) {
+        return;
+    }
+    
+    // Calculate screen delta from last recorded position
+    QPoint currentPos = event->pos();
+    int deltaScreenX = currentPos.x() - m_lastMousePos.x();
+    int deltaScreenY = currentPos.y() - m_lastMousePos.y();
+    
+    // Convert screen delta to world delta using CoordinateMapper
+    // We use two points: origin (0,0) and the delta point to get the world space distance
+    auto [world1X, world1Y] = m_coordinateMapper.screenToWorld(0, 0);
+    auto [world2X, world2Y] = m_coordinateMapper.screenToWorld(deltaScreenX, deltaScreenY);
+    
+    double deltaWorldX = world2X - world1X;
+    double deltaWorldY = world2Y - world1Y;
+    
+    // Apply pan with inverted delta (drag right = pan left, revealing content to the right)
+    // This is the standard pan behavior expected by users
+    m_viewportState.applyPan(-deltaWorldX, -deltaWorldY);
+    
+    // Synchronize CoordinateMapper with updated ViewportState
+    syncCoordinateMapper();
+    
+    // Trigger repaint for smooth visual feedback
+    update();
+    
+    // Update last position for next delta calculation
+    m_lastMousePos = currentPos;
+    
+    event->accept();
+}
+
+void ViewportRenderer::mouseReleaseEvent(QMouseEvent* event) {
+    // Only handle left button release to end panning
+    if (event->button() == Qt::LeftButton && m_isPanning) {
+        m_isPanning = false;
+        
+        // Restore interaction mode to IDLE
+        m_viewportState.setInteractionMode(InteractionMode::IDLE);
+        
+        // Restore cursor to open hand (ready to drag again)
+        setCursor(Qt::OpenHandCursor);
+        
+        event->accept();
+    }
 }
 
 double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {

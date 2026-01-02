@@ -4,6 +4,7 @@
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions_3_3_Core>
 #include <QWheelEvent>
+#include <QMouseEvent>
 #include "../data/pixel_buffer.h"
 #include "../interaction/viewport_state.h"
 #include "coordinate_mapper.h"
@@ -124,6 +125,41 @@ protected:
      * - Triggers repaint for immediate visual feedback
      */
     void wheelEvent(QWheelEvent* event) override;
+    
+    /**
+     * @brief Handle mouse press events for pan interaction
+     * @param event Mouse event containing button and position
+     * 
+     * Implementation (DAR-10):
+     * - Initiates panning on left button press
+     * - Records starting mouse position
+     * - Sets interaction mode to PANNING
+     * - Changes cursor to closed hand
+     */
+    void mousePressEvent(QMouseEvent* event) override;
+    
+    /**
+     * @brief Handle mouse move events for pan interaction
+     * @param event Mouse event containing current position
+     * 
+     * Implementation (DAR-10):
+     * - Calculates screen delta from last position
+     * - Converts screen delta to world coordinates
+     * - Applies pan with inverted delta (drag right = pan left)
+     * - Synchronizes CoordinateMapper and triggers repaint
+     */
+    void mouseMoveEvent(QMouseEvent* event) override;
+    
+    /**
+     * @brief Handle mouse release events for pan interaction
+     * @param event Mouse event containing button information
+     * 
+     * Implementation (DAR-10):
+     * - Ends panning on left button release
+     * - Restores interaction mode to IDLE
+     * - Changes cursor back to open hand
+     */
+    void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
     /**
@@ -191,6 +227,10 @@ private:
     
     // Configuration
     double m_zoomStepFactor;  ///< Discrete zoom step factor from AppConfig
+    
+    // Pan interaction state (DAR-10)
+    bool m_isPanning;      ///< Flag indicating active pan operation
+    QPoint m_lastMousePos;  ///< Last recorded mouse position for delta calculation
 };
 
 #endif // VIEWPORT_RENDERER_H

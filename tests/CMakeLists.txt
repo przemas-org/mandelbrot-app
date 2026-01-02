@@ -168,3 +168,34 @@ target_compile_options(zoom_interaction_tests PRIVATE
 # Discover tests
 gtest_discover_tests(zoom_interaction_tests)
 
+# Create pan_interaction test executable
+add_executable(pan_interaction_tests
+    test_pan_interaction.cpp
+    ${CMAKE_SOURCE_DIR}/src/interaction/viewport_state.cpp
+    ${CMAKE_SOURCE_DIR}/src/rendering/coordinate_mapper.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(pan_interaction_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(pan_interaction_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    Qt6::OpenGL
+)
+
+# Compiler flags for tests
+target_compile_options(pan_interaction_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(pan_interaction_tests)
+
