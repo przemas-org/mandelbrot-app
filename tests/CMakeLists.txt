@@ -137,3 +137,34 @@ target_compile_options(viewport_state_tests PRIVATE
 # Discover tests
 gtest_discover_tests(viewport_state_tests)
 
+# Create zoom_interaction test executable
+add_executable(zoom_interaction_tests
+    test_zoom_interaction.cpp
+    ${CMAKE_SOURCE_DIR}/src/interaction/viewport_state.cpp
+    ${CMAKE_SOURCE_DIR}/src/rendering/coordinate_mapper.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(zoom_interaction_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries (including Qt Widgets for QApplication and OpenGL for ViewportRenderer)
+target_link_libraries(zoom_interaction_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    Qt6::OpenGL
+)
+
+# Compiler flags for tests
+target_compile_options(zoom_interaction_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(zoom_interaction_tests)
+

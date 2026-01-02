@@ -3,8 +3,13 @@
 
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions_3_3_Core>
+#include <QWheelEvent>
 #include "../data/pixel_buffer.h"
+#include "../interaction/viewport_state.h"
 #include "coordinate_mapper.h"
+
+// Forward declarations
+struct AppConfig;
 
 /**
  * @brief OpenGL rendering widget for displaying pixel buffers
@@ -36,16 +41,9 @@ public:
     /**
      * @brief Constructor
      * @param parent Parent widget (typically QMainWindow)
-     * @param initialXMin Minimum X coordinate of initial world bounds
-     * @param initialXMax Maximum X coordinate of initial world bounds
-     * @param initialYMin Minimum Y coordinate of initial world bounds
-     * @param initialYMax Maximum Y coordinate of initial world bounds
+     * @param config Application configuration for viewport initialization
      */
-    explicit ViewportRenderer(QWidget* parent = nullptr,
-                            double initialXMin = -2.0,
-                            double initialXMax = 1.0,
-                            double initialYMin = -1.5,
-                            double initialYMax = 1.5);
+    explicit ViewportRenderer(QWidget* parent, const AppConfig& config);
     
     /**
      * @brief Destructor
@@ -113,6 +111,19 @@ protected:
      * Updates the OpenGL viewport to match the new widget size.
      */
     void resizeGL(int w, int h) override;
+    
+    /**
+     * @brief Handle mouse wheel events for zoom interaction
+     * @param event Wheel event containing delta and cursor position
+     * 
+     * Implementation (DAR-9):
+     * - Converts cursor position to world coordinates
+     * - Calculates discrete zoom factor from wheel delta
+     * - Applies zoom to ViewportState centered on cursor position
+     * - Synchronizes CoordinateMapper with new state
+     * - Triggers repaint for immediate visual feedback
+     */
+    void wheelEvent(QWheelEvent* event) override;
 
 private:
     /**
@@ -138,6 +149,24 @@ private:
      */
     void checkGLError(const char* operation);
     
+    /**
+     * @brief Calculate discrete zoom factor from wheel delta
+     * @param wheelDelta Mouse wheel angle delta (typically ±120 per notch)
+     * @return Zoom multiplier factor (>1.0 for zoom in, <1.0 for zoom out)
+     * 
+     * Implements discrete zoom steps using configured zoom step factor (default 4.0×).
+     * Positive wheel delta (scroll up) zooms in, negative (scroll down) zooms out.
+     */
+    double calculateDiscreteZoomFactor(int wheelDelta) const;
+    
+    /**
+     * @brief Synchronize CoordinateMapper from ViewportState
+     * 
+     * Updates CoordinateMapper with current zoom level and pan offset from
+     * ViewportState (the source of truth). Called after any ViewportState modification.
+     */
+    void syncCoordinateMapper();
+    
     // Pixel buffer data
     PixelBuffer m_pixelBuffer;  ///< Current pixel buffer (thread-safe copy)
     
@@ -156,8 +185,12 @@ private:
     int m_textureWidth;    ///< Current texture width
     int m_textureHeight;   ///< Current texture height
     
-    // Coordinate mapping (DAR-7)
+    // State management (DAR-8, DAR-9)
+    ViewportState m_viewportState;      ///< Viewport state (source of truth for zoom/pan)
     CoordinateMapper m_coordinateMapper;  ///< Coordinate transformation manager
+    
+    // Configuration
+    double m_zoomStepFactor;  ///< Discrete zoom step factor from AppConfig
 };
 
 #endif // VIEWPORT_RENDERER_H

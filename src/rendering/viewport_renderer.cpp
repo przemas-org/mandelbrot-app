@@ -1,8 +1,10 @@
 #include "viewport_renderer.h"
+#include "../config.h"
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <cmath>
 
 // GLSL Vertex Shader Source
 static const char* vertexShaderSource = R"(
@@ -36,11 +38,7 @@ void main() {
 }
 )";
 
-ViewportRenderer::ViewportRenderer(QWidget* parent,
-                                   double initialXMin,
-                                   double initialXMax,
-                                   double initialYMin,
-                                   double initialYMax)
+ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
     : QOpenGLWidget(parent)
     , m_pixelBuffer()
     , m_shaderProgram(0)
@@ -52,9 +50,15 @@ ViewportRenderer::ViewportRenderer(QWidget* parent,
     , m_texture(0)
     , m_textureWidth(0)
     , m_textureHeight(0)
-    , m_coordinateMapper(initialXMin, initialXMax, initialYMin, initialYMax, 800, 800)
+    , m_viewportState(config)
+    , m_coordinateMapper(config.initialXMin, config.initialXMax, 
+                        config.initialYMin, config.initialYMax, 
+                        config.viewportWidth, config.viewportHeight)
+    , m_zoomStepFactor(config.zoomStepFactor)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
+    // Synchronize CoordinateMapper with initial ViewportState
+    syncCoordinateMapper();
 }
 
 ViewportRenderer::~ViewportRenderer() {
@@ -363,5 +367,64 @@ CoordinateMapper& ViewportRenderer::getCoordinateMapper() {
 
 const CoordinateMapper& ViewportRenderer::getCoordinateMapper() const {
     return m_coordinateMapper;
+}
+
+void ViewportRenderer::wheelEvent(QWheelEvent* event) {
+    // Get wheel delta (typically ±120 per notch on most mice)
+    int wheelDelta = event->angleDelta().y();
+    
+    // Skip if no vertical wheel movement
+    if (wheelDelta == 0) {
+        return;
+    }
+    
+    // Get cursor position in screen coordinates
+    QPointF cursorPos = event->position();
+    int screenX = static_cast<int>(cursorPos.x());
+    int screenY = static_cast<int>(cursorPos.y());
+    
+    // Convert cursor position to world coordinates
+    auto [worldX, worldY] = m_coordinateMapper.screenToWorld(screenX, screenY);
+    
+    // Calculate discrete zoom factor
+    double zoomFactor = calculateDiscreteZoomFactor(wheelDelta);
+    
+    // Apply zoom to ViewportState centered on cursor position
+    m_viewportState.applyZoom(zoomFactor, worldX, worldY);
+    
+    // Synchronize CoordinateMapper with updated ViewportState
+    syncCoordinateMapper();
+    
+    // Trigger repaint for immediate visual feedback
+    update();
+    
+    // Accept the event
+    event->accept();
+}
+
+double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
+    // Standard wheel unit is 120 per notch
+    // Positive delta = scroll up = zoom in
+    // Negative delta = scroll down = zoom out
+    
+    // Determine zoom direction
+    if (wheelDelta > 0) {
+        // Zoom in: multiply by zoom step factor
+        return m_zoomStepFactor;
+    } else {
+        // Zoom out: divide by zoom step factor (multiply by reciprocal)
+        return 1.0 / m_zoomStepFactor;
+    }
+}
+
+void ViewportRenderer::syncCoordinateMapper() {
+    // Get current state from ViewportState (source of truth)
+    double zoomLevel = m_viewportState.getZoomLevel();
+    double panX, panY;
+    m_viewportState.getPanOffset(panX, panY);
+    
+    // Update CoordinateMapper to match ViewportState
+    m_coordinateMapper.setZoom(zoomLevel);
+    m_coordinateMapper.setPan(panX, panY);
 }
 

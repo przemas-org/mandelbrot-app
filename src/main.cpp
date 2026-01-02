@@ -142,11 +142,7 @@ int main(int argc, char *argv[]) {
     
     // Create ViewportRenderer with error handling
     try {
-        ViewportRenderer* renderer = new ViewportRenderer(&window,
-                                                         config.initialXMin,
-                                                         config.initialXMax,
-                                                         config.initialYMin,
-                                                         config.initialYMax);
+        ViewportRenderer* renderer = new ViewportRenderer(&window, config);
         window.setCentralWidget(renderer);
         
         // Set fixed window size using configuration
