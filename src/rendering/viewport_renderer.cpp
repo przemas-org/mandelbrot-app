@@ -57,6 +57,7 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
     , m_zoomStepFactor(config.zoomStepFactor)
     , m_isPanning(false)
     , m_lastMousePos(0, 0)
+    , m_refreshManager(nullptr)
 {
     // Constructor - OpenGL initialization happens in initializeGL()
     // Synchronize CoordinateMapper with initial ViewportState
@@ -65,6 +66,10 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config)
     // Set default cursor for pan interaction (DAR-10)
     setCursor(Qt::OpenHandCursor);
     setMouseTracking(true);  // Enable mouse move events without button press
+    
+    // Create DataRefreshManager (DAR-11)
+    // Parent is 'this' so Qt ownership will handle cleanup
+    m_refreshManager = new DataRefreshManager(&m_viewportState, config, this);
 }
 
 ViewportRenderer::~ViewportRenderer() {
@@ -375,6 +380,14 @@ const CoordinateMapper& ViewportRenderer::getCoordinateMapper() const {
     return m_coordinateMapper;
 }
 
+DataRefreshManager* ViewportRenderer::getRefreshManager() {
+    return m_refreshManager;
+}
+
+const DataRefreshManager* ViewportRenderer::getRefreshManager() const {
+    return m_refreshManager;
+}
+
 void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     // Get wheel delta (typically ±120 per notch on most mice)
     int wheelDelta = event->angleDelta().y();
@@ -400,6 +413,9 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     
     // Synchronize CoordinateMapper with updated ViewportState
     syncCoordinateMapper();
+    
+    // Reset debounce timer for data refresh (DAR-11)
+    m_refreshManager->resetTimer();
     
     // Trigger repaint for immediate visual feedback
     update();
@@ -449,6 +465,9 @@ void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
     
     // Synchronize CoordinateMapper with updated ViewportState
     syncCoordinateMapper();
+    
+    // Reset debounce timer for data refresh (DAR-11)
+    m_refreshManager->resetTimer();
     
     // Trigger repaint for smooth visual feedback
     update();

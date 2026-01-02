@@ -199,3 +199,32 @@ target_compile_options(pan_interaction_tests PRIVATE
 # Discover tests
 gtest_discover_tests(pan_interaction_tests)
 
+# Create data_refresh_manager test executable
+add_executable(data_refresh_manager_tests
+    test_data_refresh_manager.cpp
+    ${CMAKE_SOURCE_DIR}/src/data/data_refresh_manager.cpp
+    ${CMAKE_SOURCE_DIR}/src/interaction/viewport_state.cpp
+    ${CMAKE_SOURCE_DIR}/src/config.cpp
+)
+
+# Include directories
+target_include_directories(data_refresh_manager_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+# Link libraries
+target_link_libraries(data_refresh_manager_tests PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    Qt6::Core
+    Qt6::Widgets
+)
+
+# Compiler flags for tests
+target_compile_options(data_refresh_manager_tests PRIVATE
+    -Wall -Wextra -Wpedantic
+)
+
+# Discover tests
+gtest_discover_tests(data_refresh_manager_tests)
+

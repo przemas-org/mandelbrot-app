@@ -8,6 +8,7 @@
 #include "../data/pixel_buffer.h"
 #include "../interaction/viewport_state.h"
 #include "coordinate_mapper.h"
+#include "../data/data_refresh_manager.h"
 
 // Forward declarations
 struct AppConfig;
@@ -79,6 +80,18 @@ public:
      * @return Const reference to the coordinate mapper
      */
     const CoordinateMapper& getCoordinateMapper() const;
+    
+    /**
+     * @brief Get data refresh manager for testing and integration
+     * @return Pointer to the data refresh manager
+     */
+    DataRefreshManager* getRefreshManager();
+    
+    /**
+     * @brief Get data refresh manager for testing and integration (const version)
+     * @return Const pointer to the data refresh manager
+     */
+    const DataRefreshManager* getRefreshManager() const;
 
 protected:
     /**
@@ -231,6 +244,9 @@ private:
     // Pan interaction state (DAR-10)
     bool m_isPanning;      ///< Flag indicating active pan operation
     QPoint m_lastMousePos;  ///< Last recorded mouse position for delta calculation
+    
+    // Data refresh management (DAR-11)
+    DataRefreshManager* m_refreshManager;  ///< Manages debounced refresh requests (owned)
 };
 
 #endif // VIEWPORT_RENDERER_H
