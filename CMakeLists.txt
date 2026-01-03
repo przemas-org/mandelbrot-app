@@ -47,6 +47,19 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     $<$<CONFIG:Release>:-O3 -DNDEBUG>
 )
 
+option(USE_LOCAL_MANDELBROT_LIB "Use local mandelbrot library" OFF)
+
+if (USE_LOCAL_MANDELBROT_LIB)
+    add_subdirectory(
+            /home/przemas/proj/mandelbrot/mandelbrot_set
+            mandelbrot_set
+    )
+    target_link_libraries(${PROJECT_NAME} PUBLIC mandelbrot_set)
+else()
+    find_package(mandelbrot_set CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PUBLIC mandelbrot_set::mandelbrot_set)
+endif()
+
 # Link Qt6 libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE 
     Qt6::Core

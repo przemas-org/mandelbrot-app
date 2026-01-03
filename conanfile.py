@@ -25,6 +25,8 @@ class mandelbrotAppRecipe(ConanFile):
     exports_sources = "CMakeLists.txt", "src/*", "tests/*"
 
     def requirements(self):
+        self.requires("thread_lib/1.0")
+        self.requires("mandelbrot_set/1.0")
         if self.options.build_testing:
             self.test_requires("gtest/1.14.0")
 
