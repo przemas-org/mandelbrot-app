@@ -92,7 +92,7 @@ private:
      * @return Vector of RGB pixel data (size: width * height * 3)
      * @throws std::bad_alloc on allocation failure
      */
-    std::vector<uint8_t> generateGradient(
+    std::vector<std::uint8_t> generateGradient(
         double xMin, double xMax, double yMin, double yMax,
         int width, int height
     ) const;
@@ -108,7 +108,7 @@ private:
      * @return Vector of RGB pixel data (size: width * height * 3)
      * @throws std::bad_alloc on allocation failure
      */
-    std::vector<uint8_t> generateCheckerboard(
+    std::vector<std::uint8_t> generateCheckerboard(
         double xMin, double xMax, double yMin, double yMax,
         int width, int height
     ) const;
@@ -126,7 +126,7 @@ private:
      * @return Vector of RGB pixel data (size: width * height * 3)
      * @throws std::bad_alloc on allocation failure
      */
-    std::vector<uint8_t> generateCoordinateBased(
+    std::vector<std::uint8_t> generateCoordinateBased(
         double xMin, double xMax, double yMin, double yMax,
         int width, int height
     ) const;

@@ -63,7 +63,7 @@ TEST_F(MockDataProviderTest, AllRGBValuesAreValid) {
     auto data = buffer->getData();
     EXPECT_EQ(data.size(), 50 * 50 * 3);
     
-    // All values should be valid bytes (0-255, which uint8_t guarantees)
+    // All values should be valid bytes (0-255, which std::uint8_t guarantees)
     // Just verify we can read them all without issues
     for (const auto& byte : data) {
         EXPECT_GE(byte, 0);

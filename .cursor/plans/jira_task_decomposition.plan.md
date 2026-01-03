@@ -62,7 +62,7 @@ Dependencies: DAR-1---
 **Summary:** Implement thread-safe pixel buffer container for RGB data**Description:**You need to create a thread-safe container for RGB pixel data that will be shared between the rendering thread and worker threads.Implementation Requirements:
 
 - Create `PixelBuffer` class in `src/data/pixel_buffer.h` and `src/data/pixel_buffer.cpp`
-- Store RGB data as `std::vector<uint8_t>` with 3 bytes per pixel (RGB triplets)
+- Store RGB data as `std::vector<std::uint8_t>` with 3 bytes per pixel (RGB triplets)
 - Include width and height dimensions as member variables
 - Add timestamp field for version tracking
 - Implement thread-safe data replacement using `std::mutex` or Qt's threading primitives

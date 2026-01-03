@@ -36,7 +36,7 @@ PixelBuffer::PixelBuffer(int width, int height)
 }
 
 // Constructor with dimensions and data (copy)
-PixelBuffer::PixelBuffer(int width, int height, const std::vector<uint8_t>& data)
+PixelBuffer::PixelBuffer(int width, int height, const std::vector<std::uint8_t>& data)
     : m_data()
     , m_width(0)
     , m_height(0)
@@ -58,7 +58,7 @@ PixelBuffer::PixelBuffer(int width, int height, const std::vector<uint8_t>& data
 }
 
 // Constructor with dimensions and data (move)
-PixelBuffer::PixelBuffer(int width, int height, std::vector<uint8_t>&& data)
+PixelBuffer::PixelBuffer(int width, int height, std::vector<std::uint8_t>&& data)
     : m_data()
     , m_width(0)
     , m_height(0)
@@ -159,7 +159,7 @@ PixelBuffer& PixelBuffer::operator=(PixelBuffer&& other) noexcept
 }
 
 // Thread-safe data replacement (copy)
-bool PixelBuffer::setData(int width, int height, const std::vector<uint8_t>& data, QString& error)
+bool PixelBuffer::setData(int width, int height, const std::vector<std::uint8_t>& data, QString& error)
 {
     QString validationError;
     if (!validateDimensions(width, height, data.size(), validationError)) {
@@ -183,7 +183,7 @@ bool PixelBuffer::setData(int width, int height, const std::vector<uint8_t>& dat
 }
 
 // Thread-safe data replacement (move)
-bool PixelBuffer::setData(int width, int height, std::vector<uint8_t>&& data, QString& error)
+bool PixelBuffer::setData(int width, int height, std::vector<std::uint8_t>&& data, QString& error)
 {
     QString validationError;
     if (!validateDimensions(width, height, data.size(), validationError)) {
@@ -201,7 +201,7 @@ bool PixelBuffer::setData(int width, int height, std::vector<uint8_t>&& data, QS
 }
 
 // Get copy of pixel data (thread-safe)
-std::vector<uint8_t> PixelBuffer::getData() const
+std::vector<std::uint8_t> PixelBuffer::getData() const
 {
     QMutexLocker locker(&m_mutex);
     return m_data;

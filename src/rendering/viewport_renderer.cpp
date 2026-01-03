@@ -273,7 +273,7 @@ void ViewportRenderer::updatePixelBuffer(const PixelBuffer& buffer) {
     // Get buffer dimensions and data
     int width = m_pixelBuffer.getWidth();
     int height = m_pixelBuffer.getHeight();
-    std::vector<uint8_t> data = m_pixelBuffer.getData();
+    std::vector<std::uint8_t> data = m_pixelBuffer.getData();
     
     // Skip if buffer is empty
     if (width <= 0 || height <= 0 || data.empty()) {

@@ -19,7 +19,7 @@ The application targets use cases where pixel data represents computed visualiza
 
 ### 3.1 Pixel Buffer Rendering
 
-- Display rectangular RGB pixel buffers (uint8_t components, 3 bytes per pixel)
+- Display rectangular RGB pixel buffers (std::uint8_t components, 3 bytes per pixel)
 - Default buffer size: 800x800 pixels (configurable)
 - Map pixel buffer to 2D Cartesian coordinate system
 - Default coordinate range: X[-2.0, 1.0], Y[-1.5, 1.5]
@@ -320,7 +320,7 @@ sequenceDiagram
 
 **PixelBuffer Data Structure**
 
-- Vector of uint8_t storing RGB triplets
+- Vector of std::uint8_t storing RGB triplets
 - Dimensions (width, height)
 - Timestamp for version tracking
 

@@ -46,7 +46,7 @@ std::unique_ptr<PixelBuffer> MockDataProvider::generateData(
     size_t patternSelector = hashCoordinates(xMin, xMax, yMin, yMax);
     
     // Generate pixel data
-    std::vector<uint8_t> data;
+    std::vector<std::uint8_t> data;
     try {
         switch (patternSelector % 3) {
             case 0:
@@ -111,12 +111,12 @@ size_t MockDataProvider::hashCoordinates(double xMin, double xMax, double yMin, 
 }
 
 // Generate gradient pattern
-std::vector<uint8_t> MockDataProvider::generateGradient(
+std::vector<std::uint8_t> MockDataProvider::generateGradient(
     double xMin, double xMax, double yMin, double yMax,
     int width, int height
 ) const
 {
-    std::vector<uint8_t> data;
+    std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
     double xRange = xMax - xMin;
@@ -130,18 +130,18 @@ std::vector<uint8_t> MockDataProvider::generateGradient(
             
             // Create gradient pattern
             // R: horizontal gradient influenced by coordinate range
-            uint8_t r = static_cast<uint8_t>(normX * 255.0);
+            std::uint8_t r = static_cast<std::uint8_t>(normX * 255.0);
             
             // G: vertical gradient influenced by coordinate range
-            uint8_t g = static_cast<uint8_t>(normY * 255.0);
+            std::uint8_t g = static_cast<std::uint8_t>(normY * 255.0);
             
             // B: diagonal gradient influenced by coordinate bounds
             double diagNorm = (normX + normY) / 2.0;
-            uint8_t b = static_cast<uint8_t>(diagNorm * 255.0);
+            std::uint8_t b = static_cast<std::uint8_t>(diagNorm * 255.0);
             
             // Modulate by coordinate range to make different bounds visually distinct
             double rangeFactor = std::fmod(xRange * yRange, 1.0);
-            b = static_cast<uint8_t>(b * (0.5 + 0.5 * rangeFactor));
+            b = static_cast<std::uint8_t>(b * (0.5 + 0.5 * rangeFactor));
             
             data.push_back(r);
             data.push_back(g);
@@ -153,12 +153,12 @@ std::vector<uint8_t> MockDataProvider::generateGradient(
 }
 
 // Generate checkerboard pattern
-std::vector<uint8_t> MockDataProvider::generateCheckerboard(
+std::vector<std::uint8_t> MockDataProvider::generateCheckerboard(
     double xMin, double xMax, double yMin, double yMax,
     int width, int height
 ) const
 {
-    std::vector<uint8_t> data;
+    std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
     double xRange = xMax - xMin;
@@ -183,7 +183,7 @@ std::vector<uint8_t> MockDataProvider::generateCheckerboard(
             bool isLight = ((cellX + cellY) % 2) == 0;
             
             // Generate colors based on coordinate position
-            uint8_t baseColor = static_cast<uint8_t>((std::abs(cellX) + std::abs(cellY)) % 256);
+            std::uint8_t baseColor = static_cast<std::uint8_t>((std::abs(cellX) + std::abs(cellY)) % 256);
             
             if (isLight) {
                 data.push_back(200 + (baseColor % 56)); // R: light
@@ -201,12 +201,12 @@ std::vector<uint8_t> MockDataProvider::generateCheckerboard(
 }
 
 // Generate coordinate-based pattern
-std::vector<uint8_t> MockDataProvider::generateCoordinateBased(
+std::vector<std::uint8_t> MockDataProvider::generateCoordinateBased(
     double xMin, double xMax, double yMin, double yMax,
     int width, int height
 ) const
 {
-    std::vector<uint8_t> data;
+    std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
     double xRange = xMax - xMin;
@@ -214,7 +214,7 @@ std::vector<uint8_t> MockDataProvider::generateCoordinateBased(
     
     // Use coordinate bounds to generate a base pattern value
     size_t boundsHash = hashCoordinates(xMin, xMax, yMin, yMax);
-    uint8_t blueBase = static_cast<uint8_t>(boundsHash % 256);
+    std::uint8_t blueBase = static_cast<std::uint8_t>(boundsHash % 256);
     
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
@@ -224,15 +224,15 @@ std::vector<uint8_t> MockDataProvider::generateCoordinateBased(
             
             // R: encode X position
             double normX = (worldX - xMin) / xRange;
-            uint8_t r = static_cast<uint8_t>(normX * 255.0);
+            std::uint8_t r = static_cast<std::uint8_t>(normX * 255.0);
             
             // G: encode Y position
             double normY = (worldY - yMin) / yRange;
-            uint8_t g = static_cast<uint8_t>(normY * 255.0);
+            std::uint8_t g = static_cast<std::uint8_t>(normY * 255.0);
             
             // B: alternating pattern based on coordinate hash and position
             double phase = std::sin(worldX * 10.0 / xRange) * std::cos(worldY * 10.0 / yRange);
-            uint8_t b = static_cast<uint8_t>((blueBase + phase * 128.0 + 128.0) / 2.0);
+            std::uint8_t b = static_cast<std::uint8_t>((blueBase + phase * 128.0 + 128.0) / 2.0);
             
             data.push_back(r);
             data.push_back(g);

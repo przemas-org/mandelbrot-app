@@ -41,13 +41,13 @@ TEST_F(PixelBufferTest, DimensionConstructorAllocatesCorrectSize) {
     EXPECT_EQ(data.size(), 800 * 600 * 3);
     
     // Check data is zero-initialized
-    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](uint8_t val) { return val == 0; }));
+    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](std::uint8_t val) { return val == 0; }));
 }
 
 TEST_F(PixelBufferTest, DataConstructorStoresCorrectData) {
-    std::vector<uint8_t> testData(10 * 10 * 3);
+    std::vector<std::uint8_t> testData(10 * 10 * 3);
     for (size_t i = 0; i < testData.size(); ++i) {
-        testData[i] = static_cast<uint8_t>(i % 256);
+        testData[i] = static_cast<std::uint8_t>(i % 256);
     }
     
     PixelBuffer buffer(10, 10, testData);
@@ -61,9 +61,9 @@ TEST_F(PixelBufferTest, DataConstructorStoresCorrectData) {
 }
 
 TEST_F(PixelBufferTest, DataConstructorWithMoveStoresCorrectData) {
-    std::vector<uint8_t> testData(10 * 10 * 3);
+    std::vector<std::uint8_t> testData(10 * 10 * 3);
     for (size_t i = 0; i < testData.size(); ++i) {
-        testData[i] = static_cast<uint8_t>(i % 256);
+        testData[i] = static_cast<std::uint8_t>(i % 256);
     }
     
     auto testDataCopy = testData;
@@ -77,7 +77,7 @@ TEST_F(PixelBufferTest, DataConstructorWithMoveStoresCorrectData) {
 }
 
 TEST_F(PixelBufferTest, GettersReturnCorrectValues) {
-    std::vector<uint8_t> testData(5 * 5 * 3, 42);
+    std::vector<std::uint8_t> testData(5 * 5 * 3, 42);
     PixelBuffer buffer(5, 5, testData);
     
     EXPECT_EQ(buffer.getWidth(), 5);
@@ -86,7 +86,7 @@ TEST_F(PixelBufferTest, GettersReturnCorrectValues) {
     
     auto data = buffer.getData();
     EXPECT_EQ(data.size(), 5 * 5 * 3);
-    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](uint8_t val) { return val == 42; }));
+    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](std::uint8_t val) { return val == 42; }));
     
     // Timestamp should be recent
     auto timestamp = buffer.getTimestamp();
@@ -129,7 +129,7 @@ TEST_F(PixelBufferTest, RejectNegativeHeight) {
 }
 
 TEST_F(PixelBufferTest, RejectMismatchedDataSizeTooSmall) {
-    std::vector<uint8_t> smallData(10 * 10 * 3 - 1); // One byte too small
+    std::vector<std::uint8_t> smallData(10 * 10 * 3 - 1); // One byte too small
     
     EXPECT_THROW({
         PixelBuffer buffer(10, 10, smallData);
@@ -137,7 +137,7 @@ TEST_F(PixelBufferTest, RejectMismatchedDataSizeTooSmall) {
 }
 
 TEST_F(PixelBufferTest, RejectMismatchedDataSizeTooLarge) {
-    std::vector<uint8_t> largeData(10 * 10 * 3 + 1); // One byte too large
+    std::vector<std::uint8_t> largeData(10 * 10 * 3 + 1); // One byte too large
     
     EXPECT_THROW({
         PixelBuffer buffer(10, 10, largeData);
@@ -170,7 +170,7 @@ TEST_F(PixelBufferTest, RejectOversizedHeight) {
 TEST_F(PixelBufferTest, SetDataUpdatesBuffer) {
     PixelBuffer buffer(10, 10);
     
-    std::vector<uint8_t> newData(20 * 20 * 3, 123);
+    std::vector<std::uint8_t> newData(20 * 20 * 3, 123);
     EXPECT_TRUE(buffer.setData(20, 20, newData, errorMessage));
     EXPECT_TRUE(errorMessage.isEmpty());
     
@@ -179,13 +179,13 @@ TEST_F(PixelBufferTest, SetDataUpdatesBuffer) {
     
     auto data = buffer.getData();
     EXPECT_EQ(data.size(), 20 * 20 * 3);
-    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](uint8_t val) { return val == 123; }));
+    EXPECT_TRUE(std::all_of(data.begin(), data.end(), [](std::uint8_t val) { return val == 123; }));
 }
 
 TEST_F(PixelBufferTest, SetDataWithMoveUpdatesBuffer) {
     PixelBuffer buffer(10, 10);
     
-    std::vector<uint8_t> newData(20 * 20 * 3, 99);
+    std::vector<std::uint8_t> newData(20 * 20 * 3, 99);
     EXPECT_TRUE(buffer.setData(20, 20, std::move(newData), errorMessage));
     EXPECT_TRUE(errorMessage.isEmpty());
     
@@ -196,7 +196,7 @@ TEST_F(PixelBufferTest, SetDataWithMoveUpdatesBuffer) {
 TEST_F(PixelBufferTest, SetDataRejectsInvalidDimensions) {
     PixelBuffer buffer(10, 10);
     
-    std::vector<uint8_t> data(10 * 10 * 3);
+    std::vector<std::uint8_t> data(10 * 10 * 3);
     EXPECT_FALSE(buffer.setData(-1, 10, data, errorMessage));
     EXPECT_FALSE(errorMessage.isEmpty());
 }
@@ -204,7 +204,7 @@ TEST_F(PixelBufferTest, SetDataRejectsInvalidDimensions) {
 TEST_F(PixelBufferTest, SetDataRejectsMismatchedSize) {
     PixelBuffer buffer(10, 10);
     
-    std::vector<uint8_t> wrongData(20 * 20 * 3); // Wrong size for 10×10
+    std::vector<std::uint8_t> wrongData(20 * 20 * 3); // Wrong size for 10×10
     EXPECT_FALSE(buffer.setData(10, 10, wrongData, errorMessage));
     EXPECT_FALSE(errorMessage.isEmpty());
     EXPECT_TRUE(errorMessage.contains("mismatch"));
@@ -217,7 +217,7 @@ TEST_F(PixelBufferTest, SetDataUpdatesTimestamp) {
     // Sleep briefly to ensure timestamp difference
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
     
-    std::vector<uint8_t> newData(10 * 10 * 3, 1);
+    std::vector<std::uint8_t> newData(10 * 10 * 3, 1);
     buffer.setData(10, 10, newData, errorMessage);
     
     auto newTimestamp = buffer.getTimestamp();
@@ -264,7 +264,7 @@ TEST_F(PixelBufferTest, SinglePixelBuffer) {
 // ============================================================================
 
 TEST_F(PixelBufferTest, CopyConstructorCopiesData) {
-    std::vector<uint8_t> testData(10 * 10 * 3, 77);
+    std::vector<std::uint8_t> testData(10 * 10 * 3, 77);
     PixelBuffer original(10, 10, testData);
     
     PixelBuffer copy(original);
@@ -275,7 +275,7 @@ TEST_F(PixelBufferTest, CopyConstructorCopiesData) {
 }
 
 TEST_F(PixelBufferTest, CopyAssignmentCopiesData) {
-    std::vector<uint8_t> testData(10 * 10 * 3, 88);
+    std::vector<std::uint8_t> testData(10 * 10 * 3, 88);
     PixelBuffer original(10, 10, testData);
     
     PixelBuffer copy;
@@ -287,7 +287,7 @@ TEST_F(PixelBufferTest, CopyAssignmentCopiesData) {
 }
 
 TEST_F(PixelBufferTest, MoveConstructorTransfersData) {
-    std::vector<uint8_t> testData(10 * 10 * 3, 99);
+    std::vector<std::uint8_t> testData(10 * 10 * 3, 99);
     PixelBuffer original(10, 10, testData);
     
     PixelBuffer moved(std::move(original));
@@ -302,7 +302,7 @@ TEST_F(PixelBufferTest, MoveConstructorTransfersData) {
 }
 
 TEST_F(PixelBufferTest, MoveAssignmentTransfersData) {
-    std::vector<uint8_t> testData(10 * 10 * 3, 111);
+    std::vector<std::uint8_t> testData(10 * 10 * 3, 111);
     PixelBuffer original(10, 10, testData);
     
     PixelBuffer moved;
@@ -318,7 +318,7 @@ TEST_F(PixelBufferTest, MoveAssignmentTransfersData) {
 }
 
 TEST_F(PixelBufferTest, SelfAssignmentHandled) {
-    std::vector<uint8_t> testData(10 * 10 * 3, 55);
+    std::vector<std::uint8_t> testData(10 * 10 * 3, 55);
     PixelBuffer buffer(10, 10, testData);
     
     buffer = buffer; // Self-assignment
@@ -333,7 +333,7 @@ TEST_F(PixelBufferTest, SelfAssignmentHandled) {
 // ============================================================================
 
 TEST_F(PixelBufferTest, ConcurrentReads) {
-    std::vector<uint8_t> testData(100 * 100 * 3, 42);
+    std::vector<std::uint8_t> testData(100 * 100 * 3, 42);
     PixelBuffer buffer(100, 100, testData);
     
     const int numThreads = 10;
@@ -373,7 +373,7 @@ TEST_F(PixelBufferTest, ConcurrentWrites) {
     for (int i = 0; i < numThreads; ++i) {
         threads.emplace_back([&buffer, &successCount, writesPerThread, i]() {
             for (int j = 0; j < writesPerThread; ++j) {
-                std::vector<uint8_t> data(10 * 10 * 3, static_cast<uint8_t>(i));
+                std::vector<std::uint8_t> data(10 * 10 * 3, static_cast<std::uint8_t>(i));
                 QString error;
                 if (buffer.setData(10, 10, std::move(data), error)) {
                     ++successCount;
@@ -390,7 +390,7 @@ TEST_F(PixelBufferTest, ConcurrentWrites) {
 }
 
 TEST_F(PixelBufferTest, MixedReadWriteOperations) {
-    std::vector<uint8_t> initialData(50 * 50 * 3, 1);
+    std::vector<std::uint8_t> initialData(50 * 50 * 3, 1);
     PixelBuffer buffer(50, 50, initialData);
     
     const int numReaders = 5;
@@ -421,7 +421,7 @@ TEST_F(PixelBufferTest, MixedReadWriteOperations) {
     for (int i = 0; i < numWriters; ++i) {
         threads.emplace_back([&buffer, &writeSuccesses, operationsPerThread, i]() {
             for (int j = 0; j < operationsPerThread; ++j) {
-                std::vector<uint8_t> data(50 * 50 * 3, static_cast<uint8_t>(i + 10));
+                std::vector<std::uint8_t> data(50 * 50 * 3, static_cast<std::uint8_t>(i + 10));
                 QString error;
                 if (buffer.setData(50, 50, std::move(data), error)) {
                     ++writeSuccesses;
@@ -439,7 +439,7 @@ TEST_F(PixelBufferTest, MixedReadWriteOperations) {
 }
 
 TEST_F(PixelBufferTest, ConcurrentCopyOperations) {
-    std::vector<uint8_t> testData(100 * 100 * 3, 77);
+    std::vector<std::uint8_t> testData(100 * 100 * 3, 77);
     PixelBuffer original(100, 100, testData);
     
     const int numThreads = 10;
@@ -499,7 +499,7 @@ TEST_F(PixelBufferTest, EmptyBufferIsValid) {
 // ============================================================================
 
 TEST_F(PixelBufferTest, ErrorMessageForNegativeDimension) {
-    std::vector<uint8_t> data(10 * 10 * 3);
+    std::vector<std::uint8_t> data(10 * 10 * 3);
     PixelBuffer buffer;
     
     EXPECT_FALSE(buffer.setData(-5, 10, data, errorMessage));
@@ -507,7 +507,7 @@ TEST_F(PixelBufferTest, ErrorMessageForNegativeDimension) {
 }
 
 TEST_F(PixelBufferTest, ErrorMessageForOversizedDimension) {
-    std::vector<uint8_t> data;
+    std::vector<std::uint8_t> data;
     PixelBuffer buffer;
     
     EXPECT_FALSE(buffer.setData(10000, 10, data, errorMessage));
@@ -515,7 +515,7 @@ TEST_F(PixelBufferTest, ErrorMessageForOversizedDimension) {
 }
 
 TEST_F(PixelBufferTest, ErrorMessageForDataMismatch) {
-    std::vector<uint8_t> wrongData(100); // Wrong size
+    std::vector<std::uint8_t> wrongData(100); // Wrong size
     PixelBuffer buffer;
     
     EXPECT_FALSE(buffer.setData(10, 10, wrongData, errorMessage));

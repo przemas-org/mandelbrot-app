@@ -10,7 +10,7 @@
 /**
  * @brief Thread-safe container for RGB pixel data
  * 
- * This class stores RGB pixel data as a contiguous array of uint8_t values,
+ * This class stores RGB pixel data as a contiguous array of std::uint8_t values,
  * with 3 bytes per pixel (RGB triplets). It provides thread-safe access
  * for sharing pixel data between rendering and worker threads.
  * 
@@ -48,7 +48,7 @@ public:
      * @throws std::invalid_argument if dimensions or data size are invalid
      * @throws std::bad_alloc if allocation fails
      */
-    PixelBuffer(int width, int height, const std::vector<uint8_t>& data);
+    PixelBuffer(int width, int height, const std::vector<std::uint8_t>& data);
     
     /**
      * @brief Constructor with dimensions and moved data
@@ -57,7 +57,7 @@ public:
      * @param data RGB pixel data vector to move (size must equal width * height * 3)
      * @throws std::invalid_argument if dimensions or data size are invalid
      */
-    PixelBuffer(int width, int height, std::vector<uint8_t>&& data);
+    PixelBuffer(int width, int height, std::vector<std::uint8_t>&& data);
     
     /**
      * @brief Copy constructor (thread-safe)
@@ -92,7 +92,7 @@ public:
      * @param error Output parameter containing error description if validation fails
      * @return true if data was set successfully, false otherwise
      */
-    bool setData(int width, int height, const std::vector<uint8_t>& data, QString& error);
+    bool setData(int width, int height, const std::vector<std::uint8_t>& data, QString& error);
     
     /**
      * @brief Thread-safe data replacement with moved data
@@ -102,13 +102,13 @@ public:
      * @param error Output parameter containing error description if validation fails
      * @return true if data was set successfully, false otherwise
      */
-    bool setData(int width, int height, std::vector<uint8_t>&& data, QString& error);
+    bool setData(int width, int height, std::vector<std::uint8_t>&& data, QString& error);
     
     /**
      * @brief Get copy of pixel data (thread-safe)
      * @return Copy of the RGB pixel data vector
      */
-    std::vector<uint8_t> getData() const;
+    std::vector<std::uint8_t> getData() const;
     
     /**
      * @brief Get buffer width (thread-safe)
@@ -147,7 +147,7 @@ public:
     static constexpr int MAX_DIMENSION = 8192;
 
 private:
-    std::vector<uint8_t> m_data;
+    std::vector<std::uint8_t> m_data;
     int m_width;
     int m_height;
     QDateTime m_timestamp;
