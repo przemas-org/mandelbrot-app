@@ -53,6 +53,12 @@ void DataWorker::cancelCurrentRequest() {
     ++m_currentRequestId;
 }
 
+void DataWorker::setViewportDimensions(int width, int height) {
+    QMutexLocker locker(&m_requestMutex);
+    m_viewportWidth = width;
+    m_viewportHeight = height;
+}
+
 void DataWorker::performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId) {
     // Check if this request is still current before starting
     if (requestId != m_currentRequestId.load()) {

@@ -274,6 +274,13 @@ private:
     bool m_isPanning;      ///< Flag indicating active pan operation
     QPoint m_lastMousePos;  ///< Last recorded mouse position for delta calculation
     
+    // Texture bounds tracking (after DAR-12)
+    double m_textureXMin;  ///< World X min that current texture represents
+    double m_textureXMax;  ///< World X max that current texture represents
+    double m_textureYMin;  ///< World Y min that current texture represents
+    double m_textureYMax;  ///< World Y max that current texture represents
+    bool m_textureHasBounds;  ///< True if texture bounds are valid
+    
     // Data refresh management (DAR-11)
     DataRefreshManager* m_refreshManager;  ///< Manages debounced refresh requests (owned)
     

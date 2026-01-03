@@ -17,7 +17,7 @@ MockDataProvider::MockDataProvider(int minDelayMs, int maxDelayMs)
 
 // Generate data implementation
 std::unique_ptr<PixelBuffer> MockDataProvider::generateData(
-    double xMin, double xMax, 
+    double xMin, double xMax,
     double yMin, double yMax,
     int width, int height
 )

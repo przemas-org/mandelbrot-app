@@ -33,6 +33,7 @@ add_executable(${PROJECT_NAME}
     src/ui/main_window.cpp
     src/data/pixel_buffer.cpp
     src/data/mock_data_provider.cpp
+    src/data/mandelbrot_data_provider.cpp
     src/data/data_refresh_manager.cpp
     src/data/data_worker.cpp
     src/rendering/viewport_renderer.cpp

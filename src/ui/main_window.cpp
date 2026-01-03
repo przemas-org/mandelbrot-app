@@ -28,14 +28,16 @@ MainWindow::MainWindow(const AppConfig& config, IDataProvider* dataProvider, QWi
     try {
         m_viewportRenderer = new ViewportRenderer(this, config, dataProvider);
         setCentralWidget(m_viewportRenderer);
+        
+        // Set central widget size to match desired viewport dimensions
+        // This ensures the viewport itself is the configured size,
+        // and Qt will size the window to accommodate decorations
+        m_viewportRenderer->setMinimumSize(config.viewportWidth, config.viewportHeight);
+        m_viewportRenderer->setMaximumSize(config.viewportWidth, config.viewportHeight);
     } catch (const std::exception& e) {
         // Re-throw to be caught in main.cpp
         throw;
     }
-    
-    // Set fixed window size from configuration (non-resizable)
-    // Use viewport dimensions for the central widget area
-    setFixedSize(config.viewportWidth, config.viewportHeight);
     
     // Set up menu bar, toolbar, and status bar
     setupMenuBar();

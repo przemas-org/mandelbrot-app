@@ -113,6 +113,16 @@ public slots:
      * Thread-safe: Uses atomic operations.
      */
     void cancelCurrentRequest();
+    
+    /**
+     * @brief Update viewport buffer dimensions
+     * @param width New viewport width in pixels
+     * @param height New viewport height in pixels
+     * 
+     * Thread-safe method to update the dimensions used for pixel buffer generation.
+     * Should be called when viewport is resized.
+     */
+    void setViewportDimensions(int width, int height);
 
 signals:
     /**

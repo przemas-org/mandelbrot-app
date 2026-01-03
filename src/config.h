@@ -22,12 +22,12 @@ struct AppConfig {
     double initialYMax = 1.5;
     
     // Zoom settings
-    double zoomStepFactor = 4.0;
+    double zoomStepFactor = 1.2;
     double minZoomLevel = 0.1;
-    double maxZoomLevel = 10000.0;
+    double maxZoomLevel = 1000000.0;
     
     // Refresh settings
-    int refreshDelayMs = 1500;
+    int refreshDelayMs = 500;
     
     /**
      * @brief Factory method to create configuration with default values

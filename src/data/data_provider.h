@@ -43,7 +43,7 @@ public:
      * @note Different coordinate bounds should produce visually distinct patterns
      */
     virtual std::unique_ptr<PixelBuffer> generateData(
-        double xMin, double xMax, 
+        double xMin, double xMax,
         double yMin, double yMax,
         int width, int height
     ) = 0;

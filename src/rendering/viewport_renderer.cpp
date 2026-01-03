@@ -57,6 +57,11 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config, IDa
     , m_zoomStepFactor(config.zoomStepFactor)
     , m_isPanning(false)
     , m_lastMousePos(0, 0)
+    , m_textureXMin(0.0)
+    , m_textureXMax(0.0)
+    , m_textureYMin(0.0)
+    , m_textureYMax(0.0)
+    , m_textureHasBounds(false)
     , m_refreshManager(nullptr)
     , m_dataWorker(nullptr)
 {
@@ -236,9 +241,63 @@ void ViewportRenderer::paintGL() {
     // Use shader program
     glUseProgram(m_shaderProgram);
     
-    // Set MVP matrix from coordinate mapper (DAR-7)
+    // Calculate transformation matrix based on texture bounds vs current viewport bounds
     float mvpMatrix[16];
-    m_coordinateMapper.calculateViewMatrix(mvpMatrix);
+    
+    if (!m_textureHasBounds) {
+        // No texture yet, use identity
+        mvpMatrix[0] = 1.0f; mvpMatrix[1] = 0.0f; mvpMatrix[2] = 0.0f; mvpMatrix[3] = 0.0f;
+        mvpMatrix[4] = 0.0f; mvpMatrix[5] = 1.0f; mvpMatrix[6] = 0.0f; mvpMatrix[7] = 0.0f;
+        mvpMatrix[8] = 0.0f; mvpMatrix[9] = 0.0f; mvpMatrix[10] = 1.0f; mvpMatrix[11] = 0.0f;
+        mvpMatrix[12] = 0.0f; mvpMatrix[13] = 0.0f; mvpMatrix[14] = 0.0f; mvpMatrix[15] = 1.0f;
+    } else {
+        // Get current viewport bounds
+        double currentXMin, currentXMax, currentYMin, currentYMax;
+        m_viewportState.getCurrentBounds(currentXMin, currentXMax, currentYMin, currentYMax);
+        
+        // Check if texture bounds match current bounds
+        const double epsilon = 1e-9;
+        bool boundsMatch = (std::abs(m_textureXMin - currentXMin) < epsilon &&
+                           std::abs(m_textureXMax - currentXMax) < epsilon &&
+                           std::abs(m_textureYMin - currentYMin) < epsilon &&
+                           std::abs(m_textureYMax - currentYMax) < epsilon);
+        
+        if (boundsMatch) {
+            // Texture bounds match current viewport - use identity (fills viewport)
+            mvpMatrix[0] = 1.0f; mvpMatrix[1] = 0.0f; mvpMatrix[2] = 0.0f; mvpMatrix[3] = 0.0f;
+            mvpMatrix[4] = 0.0f; mvpMatrix[5] = 1.0f; mvpMatrix[6] = 0.0f; mvpMatrix[7] = 0.0f;
+            mvpMatrix[8] = 0.0f; mvpMatrix[9] = 0.0f; mvpMatrix[10] = 1.0f; mvpMatrix[11] = 0.0f;
+            mvpMatrix[12] = 0.0f; mvpMatrix[13] = 0.0f; mvpMatrix[14] = 0.0f; mvpMatrix[15] = 1.0f;
+        } else {
+            // Texture bounds differ from current viewport - calculate transformation
+            // Map texture's world bounds to current viewport's NDC space
+            
+            // Calculate how texture bounds map to current viewport in NDC [-1, 1]
+            // Formula: NDC_x = 2 * (texture_x - current_min) / (current_max - current_min) - 1
+            
+            double currentRangeX = currentXMax - currentXMin;
+            double currentRangeY = currentYMax - currentYMin;
+            
+            // Scale factors: how much to scale the texture
+            double scaleX = (m_textureXMax - m_textureXMin) / currentRangeX;
+            double scaleY = (m_textureYMax - m_textureYMin) / currentRangeY;
+            
+            // Translation: where to position the texture in NDC space
+            double textureCenterX = (m_textureXMin + m_textureXMax) / 2.0;
+            double textureCenterY = (m_textureYMin + m_textureYMax) / 2.0;
+            double currentCenterX = (currentXMin + currentXMax) / 2.0;
+            double currentCenterY = (currentYMin + currentYMax) / 2.0;
+            
+            double translateX = 2.0 * (textureCenterX - currentCenterX) / currentRangeX;
+            double translateY = 2.0 * (textureCenterY - currentCenterY) / currentRangeY;
+            
+            // Build transformation matrix (scale then translate)
+            mvpMatrix[0] = static_cast<float>(scaleX); mvpMatrix[1] = 0.0f; mvpMatrix[2] = 0.0f; mvpMatrix[3] = 0.0f;
+            mvpMatrix[4] = 0.0f; mvpMatrix[5] = static_cast<float>(scaleY); mvpMatrix[6] = 0.0f; mvpMatrix[7] = 0.0f;
+            mvpMatrix[8] = 0.0f; mvpMatrix[9] = 0.0f; mvpMatrix[10] = 1.0f; mvpMatrix[11] = 0.0f;
+            mvpMatrix[12] = static_cast<float>(translateX); mvpMatrix[13] = static_cast<float>(translateY); mvpMatrix[14] = 0.0f; mvpMatrix[15] = 1.0f;
+        }
+    }
     glUniformMatrix4fv(m_mvpMatrixLoc, 1, GL_FALSE, mvpMatrix);
     
     // Bind texture to texture unit 0
@@ -260,6 +319,14 @@ void ViewportRenderer::resizeGL(int w, int h) {
     
     // Update coordinate mapper with new viewport dimensions (DAR-7)
     m_coordinateMapper.setViewportSize(w, h);
+    
+    // Update DataWorker buffer dimensions to match actual viewport
+    if (m_dataWorker) {
+        m_dataWorker->setViewportDimensions(w, h);
+        
+        // Trigger immediate data refresh with new dimensions
+        m_refreshManager->triggerRefresh();
+    }
 }
 
 void ViewportRenderer::updatePixelBuffer(const PixelBuffer& buffer) {
@@ -300,6 +367,10 @@ void ViewportRenderer::updatePixelBuffer(const PixelBuffer& buffer) {
     
     glBindTexture(GL_TEXTURE_2D, 0);
     checkGLError("updatePixelBuffer");
+    
+    // Store the viewport bounds this texture represents
+    m_viewportState.getCurrentBounds(m_textureXMin, m_textureXMax, m_textureYMin, m_textureYMax);
+    m_textureHasBounds = true;
     
     doneCurrent();
     

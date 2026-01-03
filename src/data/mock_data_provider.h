@@ -65,7 +65,7 @@ public:
      * - Never throws exceptions
      */
     std::unique_ptr<PixelBuffer> generateData(
-        double xMin, double xMax, 
+        double xMin, double xMax,
         double yMin, double yMax,
         int width, int height
     ) override;

@@ -5,6 +5,7 @@
 #include "config.h"
 #include "ui/main_window.h"
 #include "data/mock_data_provider.h"
+#include "data/mandelbrot_data_provider.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -87,7 +88,8 @@ int main(int argc, char *argv[]) {
     testContext.doneCurrent();
     
     // Create MockDataProvider with simulated delay (100-300ms)
-    MockDataProvider* dataProvider = new MockDataProvider(100, 300);
+    // MockDataProvider* dataProvider = new MockDataProvider(100, 300);
+    auto dataProvider = new MandelbrotDataProvider();
     
     // Create main window with error handling
     try {
