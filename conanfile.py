@@ -2,8 +2,8 @@ from conan import ConanFile
 from conan.tools.cmake import CMakeToolchain, CMake, cmake_layout, CMakeDeps
 
 
-class dynamic_axisRecipe(ConanFile):
-    name = "dynamic_axis"
+class mandelbrotAppRecipe(ConanFile):
+    name = "mandelbrot_app"
     version = "1.0"
     package_type = "application"
 
@@ -16,14 +16,14 @@ class dynamic_axisRecipe(ConanFile):
 
     # Binary configuration
     settings = "os", "compiler", "build_type", "arch"
-    
+
     # Options
     options = {"build_testing": [True, False]}
     default_options = {"build_testing": True}
 
     # Sources are located in the same place as this recipe, copy them to the recipe
     exports_sources = "CMakeLists.txt", "src/*", "tests/*"
-    
+
     def requirements(self):
         if self.options.build_testing:
             self.test_requires("gtest/1.14.0")
@@ -46,6 +46,6 @@ class dynamic_axisRecipe(ConanFile):
         cmake = CMake(self)
         cmake.install()
 
-    
 
-    
+
+

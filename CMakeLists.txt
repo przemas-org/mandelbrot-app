@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(dynamic_axis CXX)
+project(mandelbrot_app CXX)
 
 # C++17 standard requirement
 set(CMAKE_CXX_STANDARD 17)
