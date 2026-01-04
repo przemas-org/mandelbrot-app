@@ -235,7 +235,7 @@ private:
      * Implements discrete zoom steps using configured zoom step factor (default 4.0×).
      * Positive wheel delta (scroll up) zooms in, negative (scroll down) zooms out.
      */
-    double calculateDiscreteZoomFactor(int wheelDelta) const;
+    long double calculateDiscreteZoomFactor(int wheelDelta) const;
     
     /**
      * @brief Synchronize CoordinateMapper from ViewportState
@@ -268,17 +268,17 @@ private:
     CoordinateMapper m_coordinateMapper;  ///< Coordinate transformation manager
     
     // Configuration
-    double m_zoomStepFactor;  ///< Discrete zoom step factor from AppConfig
+    long double m_zoomStepFactor;  ///< Discrete zoom step factor from AppConfig
     
     // Pan interaction state (DAR-10)
     bool m_isPanning;      ///< Flag indicating active pan operation
     QPoint m_lastMousePos;  ///< Last recorded mouse position for delta calculation
     
     // Texture bounds tracking (after DAR-12)
-    double m_textureXMin;  ///< World X min that current texture represents
-    double m_textureXMax;  ///< World X max that current texture represents
-    double m_textureYMin;  ///< World Y min that current texture represents
-    double m_textureYMax;  ///< World Y max that current texture represents
+    long double m_textureXMin;  ///< World X min that current texture represents
+    long double m_textureXMax;  ///< World X max that current texture represents
+    long double m_textureYMin;  ///< World Y min that current texture represents
+    long double m_textureYMax;  ///< World Y max that current texture represents
     bool m_textureHasBounds;  ///< True if texture bounds are valid
     
     // Data refresh management (DAR-11)
@@ -299,7 +299,7 @@ signals:
      * Emitted after viewport transformations to update UI coordinate display.
      * Connected to MainWindow for real-time coordinate updates (DAR-14).
      */
-    void viewportStateChanged(double xMin, double xMax, double yMin, double yMax, double zoomLevel);
+    void viewportStateChanged(long double xMin, long double xMax, long double yMin, long double yMax, long double zoomLevel);
     
 private slots:
     /**

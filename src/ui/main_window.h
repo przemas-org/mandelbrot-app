@@ -97,7 +97,7 @@ private slots:
      * Also updates zoom level display.
      * Connected to ViewportRenderer::viewportStateChanged (DAR-14).
      */
-    void updateCoordinateDisplay(double xMin, double xMax, double yMin, double yMax, double zoomLevel);
+    void updateCoordinateDisplay(long double xMin, long double xMax, long double yMin, long double yMax, long double zoomLevel);
     
     /**
      * @brief Handle reset button click

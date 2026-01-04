@@ -12,7 +12,7 @@
 class DataRefreshManagerTest : public ::testing::Test {
 protected:
     // Tolerance for floating-point comparisons
-    static constexpr double EPSILON = 1e-10;
+    static constexpr long double EPSILON = 1e-10;
     
     void SetUp() override {
         // Qt requires QApplication instance for QTimer/QObject
@@ -39,7 +39,7 @@ protected:
         lastYMin = 0.0; lastYMax = 0.0;
         
         QObject::connect(refreshManager, &DataRefreshManager::refreshRequested,
-            [this](double xMin, double xMax, double yMin, double yMax) {
+            [this](long double xMin, long double xMax, long double yMin, long double yMax) {
                 signalEmitted = true;
                 signalEmitCount++;
                 lastXMin = xMin; lastXMax = xMax;
@@ -67,7 +67,7 @@ protected:
     DataRefreshManager* refreshManager;
     bool signalEmitted;
     int signalEmitCount;
-    double lastXMin, lastXMax, lastYMin, lastYMax;
+    long double lastXMin, lastXMax, lastYMin, lastYMax;
 };
 
 // ==================== Initialization Tests ====================
@@ -243,7 +243,7 @@ TEST_F(DataRefreshManagerTest, TriggerRefreshCancelsPendingTimer) {
 
 TEST_F(DataRefreshManagerTest, EmittedBoundsMatchViewportState) {
     // Get expected bounds from ViewportState
-    double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
+    long double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
     viewportState->getCurrentBounds(expectedXMin, expectedXMax, expectedYMin, expectedYMax);
     
     // Trigger refresh
@@ -266,7 +266,7 @@ TEST_F(DataRefreshManagerTest, BoundsUpdateBetweenResets) {
     viewportState->applyZoom(2.0, 0.0, 0.0);
     
     // Get new bounds
-    double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
+    long double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
     viewportState->getCurrentBounds(expectedXMin, expectedXMax, expectedYMin, expectedYMax);
     
     // Wait for timer to expire
@@ -367,7 +367,7 @@ TEST_F(DataRefreshManagerTest, ZoomThenPanSequenceDebounce) {
     EXPECT_TRUE(signalEmitted);
     
     // Verify bounds reflect final state
-    double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
+    long double expectedXMin, expectedXMax, expectedYMin, expectedYMax;
     viewportState->getCurrentBounds(expectedXMin, expectedXMax, expectedYMin, expectedYMax);
     EXPECT_DOUBLE_EQ(lastXMin, expectedXMin);
     EXPECT_DOUBLE_EQ(lastXMax, expectedXMax);

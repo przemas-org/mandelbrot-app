@@ -93,7 +93,7 @@ Dependencies: DAR-1---
 **Summary:** Create abstract data provider interface and mock implementation for testing**Description:**You need to implement the data provider abstraction layer that allows pluggable data generation implementations.Implementation Requirements:
 
 - Create `IDataProvider` abstract interface in `src/data/data_provider.h`:
-- Pure virtual method: `generateData(double xMin, double xMax, double yMin, double yMax, int width, int height)`
+- Pure virtual method: `generateData(long double xMin, long double xMax, long double yMin, long double yMax, int width, int height)`
 - Return type: `std::unique_ptr<PixelBuffer>` or error status
 - Create `MockDataProvider` implementation in `src/data/mock_data_provider.h` and `src/data/mock_data_provider.cpp`:
 - Generate test patterns: gradients, checkerboards, coordinate-based colors
@@ -190,13 +190,13 @@ Dependencies: DAR-5---
 - Create `CoordinateMapper` class in `src/rendering/coordinate_mapper.h` and `src/rendering/coordinate_mapper.cpp`
 - Implement these core methods:
 - `screenToWorld(int screenX, int screenY)`: Convert screen pixel coordinates to world coordinates
-- `worldToScreen(double worldX, double worldY)`: Convert world coordinates to screen pixels
+- `worldToScreen(long double worldX, long double worldY)`: Convert world coordinates to screen pixels
 - `calculateViewMatrix(const ViewportState& state)`: Generate OpenGL transformation matrix
-- `validateBounds(double xMin, double xMax, double yMin, double yMax)`: Ensure coordinate bounds are valid
+- `validateBounds(long double xMin, long double xMax, long double yMin, long double yMax)`: Ensure coordinate bounds are valid
 - Support zoom and pan transformations:
 - Apply zoom factor to coordinate ranges
 - Apply pan offset while constraining to initial boundaries
-- Use double precision for all coordinate calculations to avoid precision loss at high zoom levels
+- Use long double precision for all coordinate calculations to avoid precision loss at high zoom levels
 - Integrate with shader transformation matrix from DAR-6
 
 Acceptance Criteria:
@@ -227,8 +227,8 @@ Dependencies: DAR-2, DAR-6---
 - Pan offset in world coordinates
 - Interaction state enum: `IDLE`, `ZOOMING`, `PANNING`
 - Implement state update methods:
-- `applyZoom(double factor, double centerX, double centerY)`: Zoom centered on point
-- `applyPan(double deltaX, double deltaY)`: Pan with boundary constraints
+- `applyZoom(long double factor, long double centerX, long double centerY)`: Zoom centered on point
+- `applyPan(long double deltaX, long double deltaY)`: Pan with boundary constraints
 - `reset()`: Return to initial configuration
 - `getCurrentBounds()`: Get current coordinate boundaries
 - Add thread-safe access using mutex (state will be read by worker threads)

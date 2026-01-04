@@ -16,15 +16,15 @@ struct AppConfig {
     int viewportHeight = 800;
     
     // Coordinate system
-    double initialXMin = -2.0;
-    double initialXMax = 1.0;
-    double initialYMin = -1.5;
-    double initialYMax = 1.5;
+    long double initialXMin = -2.0;
+    long double initialXMax = 1.0;
+    long double initialYMin = -1.5;
+    long double initialYMax = 1.5;
     
     // Zoom settings
-    double zoomStepFactor = 1.2;
-    double minZoomLevel = 0.1;
-    double maxZoomLevel = 1000000.0;
+    long double zoomStepFactor = 1.2;
+    long double minZoomLevel = 0.1;
+    long double maxZoomLevel = 100000000000.0;
     
     // Refresh settings
     int refreshDelayMs = 1500;

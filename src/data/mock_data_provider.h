@@ -65,8 +65,8 @@ public:
      * - Never throws exceptions
      */
     std::unique_ptr<PixelBuffer> generateData(
-        double xMin, double xMax,
-        double yMin, double yMax,
+        long double xMin, long double xMax,
+        long double yMin, long double yMax,
         int width, int height
     ) override;
 
@@ -80,7 +80,7 @@ private:
      * @brief Hash coordinate bounds to select pattern type
      * @return Hash value used for pattern selection
      */
-    size_t hashCoordinates(double xMin, double xMax, double yMin, double yMax) const;
+    size_t hashCoordinates(long double xMin, long double xMax, long double yMin, long double yMax) const;
     
     /**
      * @brief Generate gradient pattern
@@ -93,7 +93,7 @@ private:
      * @throws std::bad_alloc on allocation failure
      */
     std::vector<std::uint8_t> generateGradient(
-        double xMin, double xMax, double yMin, double yMax,
+        long double xMin, long double xMax, long double yMin, long double yMax,
         int width, int height
     ) const;
     
@@ -109,7 +109,7 @@ private:
      * @throws std::bad_alloc on allocation failure
      */
     std::vector<std::uint8_t> generateCheckerboard(
-        double xMin, double xMax, double yMin, double yMax,
+        long double xMin, long double xMax, long double yMin, long double yMax,
         int width, int height
     ) const;
     
@@ -127,7 +127,7 @@ private:
      * @throws std::bad_alloc on allocation failure
      */
     std::vector<std::uint8_t> generateCoordinateBased(
-        double xMin, double xMax, double yMin, double yMax,
+        long double xMin, long double xMax, long double yMin, long double yMax,
         int width, int height
     ) const;
     

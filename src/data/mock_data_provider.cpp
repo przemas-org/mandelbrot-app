@@ -17,8 +17,8 @@ MockDataProvider::MockDataProvider(int minDelayMs, int maxDelayMs)
 
 // Generate data implementation
 std::unique_ptr<PixelBuffer> MockDataProvider::generateData(
-    double xMin, double xMax,
-    double yMin, double yMax,
+    long double xMin, long double xMax,
+    long double yMin, long double yMax,
     int width, int height
 )
 {
@@ -91,10 +91,10 @@ std::unique_ptr<PixelBuffer> MockDataProvider::generateData(
 }
 
 // Hash coordinate bounds
-size_t MockDataProvider::hashCoordinates(double xMin, double xMax, double yMin, double yMax) const
+size_t MockDataProvider::hashCoordinates(long double xMin, long double xMax, long double yMin, long double yMax) const
 {
     // Use std::hash to combine coordinate values
-    std::hash<double> hasher;
+    std::hash<long double> hasher;
     size_t hash = 0;
     
     // Combine hashes using boost-style hash_combine
@@ -112,21 +112,21 @@ size_t MockDataProvider::hashCoordinates(double xMin, double xMax, double yMin, 
 
 // Generate gradient pattern
 std::vector<std::uint8_t> MockDataProvider::generateGradient(
-    double xMin, double xMax, double yMin, double yMax,
+    long double xMin, long double xMax, long double yMin, long double yMax,
     int width, int height
 ) const
 {
     std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
-    double xRange = xMax - xMin;
-    double yRange = yMax - yMin;
+    long double xRange = xMax - xMin;
+    long double yRange = yMax - yMin;
     
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             // Normalize coordinates to [0, 1]
-            double normX = static_cast<double>(x) / (width - 1);
-            double normY = static_cast<double>(y) / (height - 1);
+            long double normX = static_cast<long double>(x) / (width - 1);
+            long double normY = static_cast<long double>(y) / (height - 1);
             
             // Create gradient pattern
             // R: horizontal gradient influenced by coordinate range
@@ -136,11 +136,11 @@ std::vector<std::uint8_t> MockDataProvider::generateGradient(
             std::uint8_t g = static_cast<std::uint8_t>(normY * 255.0);
             
             // B: diagonal gradient influenced by coordinate bounds
-            double diagNorm = (normX + normY) / 2.0;
+            long double diagNorm = (normX + normY) / 2.0;
             std::uint8_t b = static_cast<std::uint8_t>(diagNorm * 255.0);
             
             // Modulate by coordinate range to make different bounds visually distinct
-            double rangeFactor = std::fmod(xRange * yRange, 1.0);
+            long double rangeFactor = std::fmod(xRange * yRange, 1.0);
             b = static_cast<std::uint8_t>(b * (0.5 + 0.5 * rangeFactor));
             
             data.push_back(r);
@@ -154,26 +154,26 @@ std::vector<std::uint8_t> MockDataProvider::generateGradient(
 
 // Generate checkerboard pattern
 std::vector<std::uint8_t> MockDataProvider::generateCheckerboard(
-    double xMin, double xMax, double yMin, double yMax,
+    long double xMin, long double xMax, long double yMin, long double yMax,
     int width, int height
 ) const
 {
     std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
-    double xRange = xMax - xMin;
-    double yRange = yMax - yMin;
+    long double xRange = xMax - xMin;
+    long double yRange = yMax - yMin;
     
     // Calculate grid cell size in world coordinates
     // Use coordinate range to determine grid density (zoom-dependent)
-    double gridSizeX = xRange / 8.0; // 8 cells across X range
-    double gridSizeY = yRange / 8.0; // 8 cells across Y range
+    long double gridSizeX = xRange / 8.0; // 8 cells across X range
+    long double gridSizeY = yRange / 8.0; // 8 cells across Y range
     
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             // Map pixel to world coordinates
-            double worldX = xMin + (static_cast<double>(x) / (width - 1)) * xRange;
-            double worldY = yMin + (static_cast<double>(y) / (height - 1)) * yRange;
+            long double worldX = xMin + (static_cast<long double>(x) / (width - 1)) * xRange;
+            long double worldY = yMin + (static_cast<long double>(y) / (height - 1)) * yRange;
             
             // Determine grid cell
             int cellX = static_cast<int>(std::floor(worldX / gridSizeX));
@@ -202,15 +202,15 @@ std::vector<std::uint8_t> MockDataProvider::generateCheckerboard(
 
 // Generate coordinate-based pattern
 std::vector<std::uint8_t> MockDataProvider::generateCoordinateBased(
-    double xMin, double xMax, double yMin, double yMax,
+    long double xMin, long double xMax, long double yMin, long double yMax,
     int width, int height
 ) const
 {
     std::vector<std::uint8_t> data;
     data.reserve(static_cast<size_t>(width) * height * 3);
     
-    double xRange = xMax - xMin;
-    double yRange = yMax - yMin;
+    long double xRange = xMax - xMin;
+    long double yRange = yMax - yMin;
     
     // Use coordinate bounds to generate a base pattern value
     size_t boundsHash = hashCoordinates(xMin, xMax, yMin, yMax);
@@ -219,19 +219,19 @@ std::vector<std::uint8_t> MockDataProvider::generateCoordinateBased(
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             // Map pixel to world coordinates
-            double worldX = xMin + (static_cast<double>(x) / (width - 1)) * xRange;
-            double worldY = yMin + (static_cast<double>(y) / (height - 1)) * yRange;
+            long double worldX = xMin + (static_cast<long double>(x) / (width - 1)) * xRange;
+            long double worldY = yMin + (static_cast<long double>(y) / (height - 1)) * yRange;
             
             // R: encode X position
-            double normX = (worldX - xMin) / xRange;
+            long double normX = (worldX - xMin) / xRange;
             std::uint8_t r = static_cast<std::uint8_t>(normX * 255.0);
             
             // G: encode Y position
-            double normY = (worldY - yMin) / yRange;
+            long double normY = (worldY - yMin) / yRange;
             std::uint8_t g = static_cast<std::uint8_t>(normY * 255.0);
             
             // B: alternating pattern based on coordinate hash and position
-            double phase = std::sin(worldX * 10.0 / xRange) * std::cos(worldY * 10.0 / yRange);
+            long double phase = std::sin(worldX * 10.0 / xRange) * std::cos(worldY * 10.0 / yRange);
             std::uint8_t b = static_cast<std::uint8_t>((blueBase + phase * 128.0 + 128.0) / 2.0);
             
             data.push_back(r);

@@ -76,7 +76,7 @@ bool DataRefreshManager::hasPendingRefresh() const {
 void DataRefreshManager::onTimerTimeout() {
     // Read current viewport bounds from ViewportState
     // ViewportState::getCurrentBounds() is thread-safe (uses internal mutex)
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     m_viewportState->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Clear the pending refresh flag

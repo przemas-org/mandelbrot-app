@@ -9,16 +9,16 @@
 class ViewportStateTest : public ::testing::Test {
 protected:
     // Default test configuration matching DAR-8 requirements
-    static constexpr double INITIAL_X_MIN = -2.0;
-    static constexpr double INITIAL_X_MAX = 1.0;
-    static constexpr double INITIAL_Y_MIN = -1.5;
-    static constexpr double INITIAL_Y_MAX = 1.5;
-    static constexpr double MIN_ZOOM = 0.1;
-    static constexpr double MAX_ZOOM = 10000.0;
+    static constexpr long double INITIAL_X_MIN = -2.0;
+    static constexpr long double INITIAL_X_MAX = 1.0;
+    static constexpr long double INITIAL_Y_MIN = -1.5;
+    static constexpr long double INITIAL_Y_MAX = 1.5;
+    static constexpr long double MIN_ZOOM = 0.1;
+    static constexpr long double MAX_ZOOM = 100000000000.0;
     
     // Tolerance for floating-point comparisons
-    static constexpr double EPSILON = 1e-10;
-    static constexpr double LOOSE_EPSILON = 1e-6;  // For zoom calculations
+    static constexpr long double EPSILON = 1e-10;
+    static constexpr long double LOOSE_EPSILON = 1e-6;  // For zoom calculations
     
     void SetUp() override {
         config = AppConfig::createDefault();
@@ -36,7 +36,7 @@ protected:
 // ==================== Initialization Tests ====================
 
 TEST_F(ViewportStateTest, InitialStateFromConfig) {
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     EXPECT_DOUBLE_EQ(xMin, INITIAL_X_MIN);
@@ -48,7 +48,7 @@ TEST_F(ViewportStateTest, InitialStateFromConfig) {
 }
 
 TEST_F(ViewportStateTest, InitialBoundsMatchConfig) {
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Verify initial bounds exactly match configuration
@@ -59,7 +59,7 @@ TEST_F(ViewportStateTest, InitialBoundsMatchConfig) {
 }
 
 TEST_F(ViewportStateTest, InitialPanOffsetIsZero) {
-    double panX, panY;
+    long double panX, panY;
     state->getPanOffset(panX, panY);
     
     EXPECT_DOUBLE_EQ(panX, 0.0);
@@ -70,37 +70,37 @@ TEST_F(ViewportStateTest, InitialPanOffsetIsZero) {
 
 TEST_F(ViewportStateTest, BasicZoom2x) {
     // Zoom 2× at viewport center
-    double centerX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;  // -0.5
-    double centerY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;  // 0.0
+    long double centerX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;  // -0.5
+    long double centerY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;  // 0.0
     
     state->applyZoom(2.0, centerX, centerY);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // At 2× zoom, visible range should be halved
-    double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;  // 1.5
-    double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 2.0;  // 1.5
+    long double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;  // 1.5
+    long double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 2.0;  // 1.5
     
     EXPECT_NEAR(xMax - xMin, expectedRangeX, LOOSE_EPSILON);
     EXPECT_NEAR(yMax - yMin, expectedRangeY, LOOSE_EPSILON);
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), 2.0);
     
     // Center should remain at viewport center
-    double newCenterX = (xMin + xMax) / 2.0;
-    double newCenterY = (yMin + yMax) / 2.0;
+    long double newCenterX = (xMin + xMax) / 2.0;
+    long double newCenterY = (yMin + yMax) / 2.0;
     EXPECT_NEAR(newCenterX, centerX, LOOSE_EPSILON);
     EXPECT_NEAR(newCenterY, centerY, LOOSE_EPSILON);
 }
 
 TEST_F(ViewportStateTest, ZoomPreservesCenterPoint) {
     // Zoom at an off-center point
-    double zoomCenterX = 0.5;   // Near right edge
-    double zoomCenterY = 1.0;   // Near top edge
+    long double zoomCenterX = 0.5;   // Near right edge
+    long double zoomCenterY = 1.0;   // Near top edge
     
     state->applyZoom(3.0, zoomCenterX, zoomCenterY);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // The zoom center point should be inside the new visible bounds
@@ -113,19 +113,19 @@ TEST_F(ViewportStateTest, ZoomPreservesCenterPoint) {
 }
 
 TEST_F(ViewportStateTest, ExtremeZoomLevels) {
-    double centerX = -0.5;
-    double centerY = 0.0;
+    long double centerX = -0.5;
+    long double centerY = 0.0;
     
     // Test maximum zoom
     state->applyZoom(MAX_ZOOM, centerX, centerY);
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), MAX_ZOOM);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // At extreme zoom, range should be very small
-    double rangeX = xMax - xMin;
-    double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / MAX_ZOOM;
+    long double rangeX = xMax - xMin;
+    long double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / MAX_ZOOM;
     EXPECT_NEAR(rangeX, expectedRangeX, LOOSE_EPSILON);
     
     // Reset and test minimum zoom
@@ -135,8 +135,8 @@ TEST_F(ViewportStateTest, ExtremeZoomLevels) {
 }
 
 TEST_F(ViewportStateTest, ZoomClamping) {
-    double centerX = -0.5;
-    double centerY = 0.0;
+    long double centerX = -0.5;
+    long double centerY = 0.0;
     
     // Try to zoom beyond maximum (should clamp)
     state->applyZoom(MAX_ZOOM * 10.0, centerX, centerY);
@@ -170,22 +170,22 @@ TEST_F(ViewportStateTest, BasicPan) {
     // Pan right by 0.5 units
     state->applyPan(0.5, 0.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Range should remain the same (no zoom)
-    double rangeX = xMax - xMin;
-    double rangeY = yMax - yMin;
+    long double rangeX = xMax - xMin;
+    long double rangeY = yMax - yMin;
     EXPECT_NEAR(rangeX, INITIAL_X_MAX - INITIAL_X_MIN, EPSILON);
     EXPECT_NEAR(rangeY, INITIAL_Y_MAX - INITIAL_Y_MIN, EPSILON);
     
     // Center should have moved
-    double centerX = (xMin + xMax) / 2.0;
-    double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
+    long double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
     EXPECT_GT(centerX, initialCenterX);
     
     // Verify pan offset
-    double panX, panY;
+    long double panX, panY;
     state->getPanOffset(panX, panY);
     EXPECT_DOUBLE_EQ(panX, 0.5);
     EXPECT_DOUBLE_EQ(panY, 0.0);
@@ -195,11 +195,11 @@ TEST_F(ViewportStateTest, PanXAxisBoundaryConstraints) {
     // Try to pan far to the right (beyond initial bounds)
     state->applyPan(10.0, 0.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Center should be clamped to initial max X
-    double centerX = (xMin + xMax) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
     EXPECT_LE(centerX, INITIAL_X_MAX);
     
     // Reset and try to pan far to the left
@@ -216,11 +216,11 @@ TEST_F(ViewportStateTest, PanYAxisBoundaryConstraints) {
     // Try to pan far up (beyond initial bounds)
     state->applyPan(0.0, 10.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Center should be clamped to initial max Y
-    double centerY = (yMin + yMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
     EXPECT_LE(centerY, INITIAL_Y_MAX);
     
     // Reset and try to pan far down
@@ -237,14 +237,14 @@ TEST_F(ViewportStateTest, DiagonalPan) {
     // Pan diagonally
     state->applyPan(0.3, 0.4);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Both centers should have moved
-    double centerX = (xMin + xMax) / 2.0;
-    double centerY = (yMin + yMax) / 2.0;
-    double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
+    long double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_GT(centerX, initialCenterX);
     EXPECT_GT(centerY, initialCenterY);
@@ -254,22 +254,22 @@ TEST_F(ViewportStateTest, DiagonalPan) {
 
 TEST_F(ViewportStateTest, ZoomThenPan) {
     // First zoom 2×
-    double centerX = -0.5;
-    double centerY = 0.0;
+    long double centerX = -0.5;
+    long double centerY = 0.0;
     state->applyZoom(2.0, centerX, centerY);
     
     // Then pan
     state->applyPan(0.2, 0.3);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Zoom should still be 2×
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), 2.0);
     
     // Range should be half of initial
-    double rangeX = xMax - xMin;
-    double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;
+    long double rangeX = xMax - xMin;
+    long double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;
     EXPECT_NEAR(rangeX, expectedRangeX, LOOSE_EPSILON);
 }
 
@@ -284,7 +284,7 @@ TEST_F(ViewportStateTest, MultipleOperationsSequence) {
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), 3.0);
     
     // Bounds should still be valid
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     EXPECT_LT(xMin, xMax);
     EXPECT_LT(yMin, yMax);
@@ -301,7 +301,7 @@ TEST_F(ViewportStateTest, ResetAfterComplexTransformations) {
     state->reset();
     
     // Verify complete reset to initial state
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     EXPECT_DOUBLE_EQ(xMin, INITIAL_X_MIN);
@@ -311,7 +311,7 @@ TEST_F(ViewportStateTest, ResetAfterComplexTransformations) {
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), 1.0);
     EXPECT_EQ(state->getInteractionMode(), InteractionMode::IDLE);
     
-    double panX, panY;
+    long double panX, panY;
     state->getPanOffset(panX, panY);
     EXPECT_DOUBLE_EQ(panX, 0.0);
     EXPECT_DOUBLE_EQ(panY, 0.0);
@@ -328,9 +328,9 @@ TEST_F(ViewportStateTest, ConcurrentReads) {
     for (int i = 0; i < NUM_THREADS; ++i) {
         threads.emplace_back([this]() {
             for (int j = 0; j < NUM_READS; ++j) {
-                double xMin, xMax, yMin, yMax;
+                long double xMin, xMax, yMin, yMax;
                 state->getCurrentBounds(xMin, xMax, yMin, yMax);
-                double zoom = state->getZoomLevel();
+                long double zoom = state->getZoomLevel();
                 InteractionMode mode = state->getInteractionMode();
                 
                 // Verify consistency
@@ -370,7 +370,7 @@ TEST_F(ViewportStateTest, ConcurrentWrites) {
     }
     
     // State should still be valid after concurrent modifications
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     EXPECT_LT(xMin, xMax);
     EXPECT_LT(yMin, yMax);
@@ -387,7 +387,7 @@ TEST_F(ViewportStateTest, MixedConcurrentReadWrite) {
     for (int i = 0; i < NUM_READERS; ++i) {
         threads.emplace_back([this]() {
             for (int j = 0; j < NUM_OPS; ++j) {
-                double xMin, xMax, yMin, yMax;
+                long double xMin, xMax, yMin, yMax;
                 state->getCurrentBounds(xMin, xMax, yMin, yMax);
                 EXPECT_LT(xMin, xMax);
                 EXPECT_LT(yMin, yMax);
@@ -455,7 +455,7 @@ TEST_F(ViewportStateTest, PanAtZoomBoundaries) {
     state->applyZoom(MAX_ZOOM, -0.5, 0.0);
     state->applyPan(0.1, 0.1);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     EXPECT_LT(xMin, xMax);
     EXPECT_LT(yMin, yMax);
@@ -480,7 +480,7 @@ TEST_F(ViewportStateTest, ResetVerification) {
     state->reset();
     
     // Verify all aspects are reset
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     EXPECT_DOUBLE_EQ(xMin, INITIAL_X_MIN);
@@ -490,7 +490,7 @@ TEST_F(ViewportStateTest, ResetVerification) {
     EXPECT_DOUBLE_EQ(state->getZoomLevel(), 1.0);
     EXPECT_EQ(state->getInteractionMode(), InteractionMode::IDLE);
     
-    double panX, panY;
+    long double panX, panY;
     state->getPanOffset(panX, panY);
     EXPECT_DOUBLE_EQ(panX, 0.0);
     EXPECT_DOUBLE_EQ(panY, 0.0);
@@ -498,17 +498,17 @@ TEST_F(ViewportStateTest, ResetVerification) {
 
 TEST_F(ViewportStateTest, HighPrecisionAtExtremeZoom) {
     // Test precision at extreme zoom levels
-    double centerX = 0.123456789;
-    double centerY = 0.987654321;
+    long double centerX = 0.123456789;
+    long double centerY = 0.987654321;
     
     state->applyZoom(10000.0, centerX, centerY);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Range should be very small
-    double rangeX = xMax - xMin;
-    double rangeY = yMax - yMin;
+    long double rangeX = xMax - xMin;
+    long double rangeY = yMax - yMin;
     
     EXPECT_LT(rangeX, 0.001);
     EXPECT_LT(rangeY, 0.001);

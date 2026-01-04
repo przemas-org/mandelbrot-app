@@ -6,16 +6,16 @@
 class CoordinateMapperTest : public ::testing::Test {
 protected:
     // Default test configuration matching DAR-7 requirements
-    static constexpr double INITIAL_X_MIN = -2.0;
-    static constexpr double INITIAL_X_MAX = 1.0;
-    static constexpr double INITIAL_Y_MIN = -1.5;
-    static constexpr double INITIAL_Y_MAX = 1.5;
+    static constexpr long double INITIAL_X_MIN = -2.0;
+    static constexpr long double INITIAL_X_MAX = 1.0;
+    static constexpr long double INITIAL_Y_MIN = -1.5;
+    static constexpr long double INITIAL_Y_MAX = 1.5;
     static constexpr int VIEWPORT_WIDTH = 800;
     static constexpr int VIEWPORT_HEIGHT = 800;
     
     // Tolerance for floating-point comparisons
-    static constexpr double EPSILON = 1e-10;
-    static constexpr double SCREEN_EPSILON = 1.0;  // 1 pixel tolerance for round-trip
+    static constexpr long double EPSILON = 1e-10;
+    static constexpr long double SCREEN_EPSILON = 1.0;  // 1 pixel tolerance for round-trip
     
     void SetUp() override {
         mapper = new CoordinateMapper(INITIAL_X_MIN, INITIAL_X_MAX,
@@ -32,7 +32,7 @@ protected:
 
 // Test 1: Default mapping with no zoom or pan
 TEST_F(CoordinateMapperTest, DefaultMapping) {
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     EXPECT_DOUBLE_EQ(xMin, INITIAL_X_MIN);
@@ -78,8 +78,8 @@ TEST_F(CoordinateMapperTest, CornerMapping_BottomRight) {
 TEST_F(CoordinateMapperTest, CenterPointMapping) {
     auto [worldX, worldY] = mapper->screenToWorld(VIEWPORT_WIDTH / 2, VIEWPORT_HEIGHT / 2);
     
-    double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_NEAR(worldX, expectedCenterX, EPSILON);
     EXPECT_NEAR(worldY, expectedCenterY, EPSILON);
@@ -110,7 +110,7 @@ TEST_F(CoordinateMapperTest, RoundTripAccuracy_ScreenToWorldToScreen) {
 // Test 8: Round-trip accuracy - world to screen to world
 TEST_F(CoordinateMapperTest, RoundTripAccuracy_WorldToScreenToWorld) {
     // Test several points in world coordinates
-    std::vector<std::pair<double, double>> testPoints = {
+    std::vector<std::pair<long double, long double>> testPoints = {
         {-2.0, 1.5},
         {-0.5, 0.0},
         {1.0, -1.5},
@@ -120,7 +120,7 @@ TEST_F(CoordinateMapperTest, RoundTripAccuracy_WorldToScreenToWorld) {
     
     // Tolerance for world-to-screen-to-world should account for pixel quantization
     // With 800x800 viewport and 3.0 world X range, each pixel = 3.0/800 = 0.00375
-    double worldRoundTripEpsilon = 0.005;  // Roughly 1-2 pixels of error is acceptable
+    long double worldRoundTripEpsilon = 0.005;  // Roughly 1-2 pixels of error is acceptable
     
     for (const auto& [origWorldX, origWorldY] : testPoints) {
         auto [screenX, screenY] = mapper->worldToScreen(origWorldX, origWorldY);
@@ -139,21 +139,21 @@ TEST_F(CoordinateMapperTest, Zoom_2x) {
     
     EXPECT_DOUBLE_EQ(mapper->getZoomLevel(), 2.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // At 2x zoom, visible range should be halved
-    double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;
-    double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 2.0;
+    long double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 2.0;
+    long double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 2.0;
     
     EXPECT_NEAR(xMax - xMin, expectedRangeX, EPSILON);
     EXPECT_NEAR(yMax - yMin, expectedRangeY, EPSILON);
     
     // Center should remain at initial center
-    double centerX = (xMin + xMax) / 2.0;
-    double centerY = (yMin + yMax) / 2.0;
-    double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
+    long double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_NEAR(centerX, expectedCenterX, EPSILON);
     EXPECT_NEAR(centerY, expectedCenterY, EPSILON);
@@ -165,12 +165,12 @@ TEST_F(CoordinateMapperTest, ZoomPrecision_10000x) {
     
     EXPECT_DOUBLE_EQ(mapper->getZoomLevel(), 10000.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // At 10000x zoom, visible range is very small
-    double rangeX = xMax - xMin;
-    double rangeY = yMax - yMin;
+    long double rangeX = xMax - xMin;
+    long double rangeY = yMax - yMin;
     
     EXPECT_GT(rangeX, 0.0);
     EXPECT_GT(rangeY, 0.0);
@@ -179,8 +179,8 @@ TEST_F(CoordinateMapperTest, ZoomPrecision_10000x) {
     auto [world1X, world1Y] = mapper->screenToWorld(400, 400);
     auto [world2X, world2Y] = mapper->screenToWorld(401, 401);
     
-    double diffX = std::abs(world2X - world1X);
-    double diffY = std::abs(world2Y - world1Y);
+    long double diffX = std::abs(world2X - world1X);
+    long double diffY = std::abs(world2Y - world1Y);
     
     // Differences should be very small but non-zero and accurate
     EXPECT_GT(diffX, EPSILON);
@@ -193,15 +193,15 @@ TEST_F(CoordinateMapperTest, ZoomPrecision_10000x) {
 TEST_F(CoordinateMapperTest, PanFunctionality) {
     mapper->setPan(0.5, 0.3);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Center should be shifted by pan offset (within constraints)
-    double centerX = (xMin + xMax) / 2.0;
-    double centerY = (yMin + yMax) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
     
-    double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_NEAR(centerX, initialCenterX + 0.5, EPSILON);
     EXPECT_NEAR(centerY, initialCenterY + 0.3, EPSILON);
@@ -212,10 +212,10 @@ TEST_F(CoordinateMapperTest, PanConstraints_XBounds) {
     // Try to pan far to the right
     mapper->setPan(10.0, 0.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
-    double centerX = (xMin + xMax) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
     
     // Center should be clamped to initial max
     EXPECT_LE(centerX, INITIAL_X_MAX);
@@ -227,10 +227,10 @@ TEST_F(CoordinateMapperTest, PanConstraints_YBounds) {
     // Try to pan far down
     mapper->setPan(0.0, -10.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
-    double centerY = (yMin + yMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
     
     // Center should be clamped to initial min
     EXPECT_LE(centerY, INITIAL_Y_MAX);
@@ -246,21 +246,21 @@ TEST_F(CoordinateMapperTest, ZoomAndPan_Combined) {
     EXPECT_DOUBLE_EQ(mapper->getZoomLevel(), 4.0);
     
     // Verify center has moved with pan
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
-    double centerX = (xMin + xMax) / 2.0;
-    double centerY = (yMin + yMax) / 2.0;
+    long double centerX = (xMin + xMax) / 2.0;
+    long double centerY = (yMin + yMax) / 2.0;
     
-    double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double initialCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double initialCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_NEAR(centerX, initialCenterX + 0.2, EPSILON);
     EXPECT_NEAR(centerY, initialCenterY - 0.3, EPSILON);
     
     // Verify range is reduced by zoom
-    double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 4.0;
-    double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 4.0;
+    long double expectedRangeX = (INITIAL_X_MAX - INITIAL_X_MIN) / 4.0;
+    long double expectedRangeY = (INITIAL_Y_MAX - INITIAL_Y_MIN) / 4.0;
     
     EXPECT_NEAR(xMax - xMin, expectedRangeX, EPSILON);
     EXPECT_NEAR(yMax - yMin, expectedRangeY, EPSILON);
@@ -277,7 +277,7 @@ TEST_F(CoordinateMapperTest, ResetFunctionality) {
     
     EXPECT_DOUBLE_EQ(mapper->getZoomLevel(), 1.0);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     mapper->getCurrentBounds(xMin, xMax, yMin, yMax);
     
     EXPECT_DOUBLE_EQ(xMin, INITIAL_X_MIN);
@@ -321,8 +321,8 @@ TEST_F(CoordinateMapperTest, ViewportResize) {
     EXPECT_NEAR(screenY, 600, SCREEN_EPSILON);
     
     // Center should still map correctly
-    double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
-    double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
+    long double expectedCenterX = (INITIAL_X_MIN + INITIAL_X_MAX) / 2.0;
+    long double expectedCenterY = (INITIAL_Y_MIN + INITIAL_Y_MAX) / 2.0;
     
     EXPECT_NEAR(worldX, expectedCenterX, EPSILON);
     EXPECT_NEAR(worldY, expectedCenterY, EPSILON);
@@ -360,10 +360,10 @@ TEST_F(CoordinateMapperTest, MatrixGeneration_WithZoom) {
     float matrix[16];
     mapper->calculateViewMatrix(matrix);
     
-    // At 2x zoom, the coordinate range is halved, so matrix scale should double
+    // At 2x zoom, the coordinate range is halved, so matrix scale should long double
     // m[0] should be approximately 2/(0.75) = 2.666... (half the X range)
     // m[5] should be approximately 2/(0.75) = 2.666... (half the Y range)
-    double expectedScale = 2.0 / ((INITIAL_X_MAX - INITIAL_X_MIN) / 2.0);
+    long double expectedScale = 2.0 / ((INITIAL_X_MAX - INITIAL_X_MIN) / 2.0);
     
     EXPECT_NEAR(matrix[0], static_cast<float>(expectedScale), 1e-5f);
     EXPECT_NEAR(matrix[5], static_cast<float>(expectedScale), 1e-5f);
@@ -376,7 +376,7 @@ TEST_F(CoordinateMapperTest, NegativeCoordinates) {
     auto [worldX, worldY] = mapper->screenToWorld(screenX, screenY);
     
     // Use larger tolerance for world-to-screen-to-world round-trip due to pixel quantization
-    double worldRoundTripEpsilon = 0.005;
+    long double worldRoundTripEpsilon = 0.005;
     EXPECT_NEAR(worldX, -1.5, worldRoundTripEpsilon);
     EXPECT_NEAR(worldY, -1.0, worldRoundTripEpsilon);
 }
@@ -416,7 +416,7 @@ TEST_F(CoordinateMapperTest, HighPrecisionAtExtremeZoom) {
     auto [world2X, world2Y] = mapper->screenToWorld(400, 401);
     
     // Difference should be tiny but still measurable
-    double diffY = std::abs(world2Y - world1Y);
+    long double diffY = std::abs(world2Y - world1Y);
     
     EXPECT_GT(diffY, 1e-10);  // Should exceed our precision requirement
     EXPECT_LT(diffY, 1e-4);   // Should be very small at 10000x zoom

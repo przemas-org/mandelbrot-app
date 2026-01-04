@@ -194,15 +194,15 @@ struct AppConfig {
     int viewportHeight = 800;
     
     // Coordinate system
-    double initialXMin = -2.0;
-    double initialXMax = 1.0;
-    double initialYMin = -1.5;
-    double initialYMax = 1.5;
+    long double initialXMin = -2.0;
+    long double initialXMax = 1.0;
+    long double initialYMin = -1.5;
+    long double initialYMax = 1.5;
     
     // Zoom settings
-    double zoomStepFactor = 4.0;
-    double minZoomLevel = 0.1;
-    double maxZoomLevel = 10000.0;
+    long double zoomStepFactor = 4.0;
+    long double minZoomLevel = 0.1;
+    long double maxZoomLevel = 10000.0;
     
     // Refresh settings
     int refreshDelayMs = 1500;
@@ -381,7 +381,7 @@ sequenceDiagram
 
 ### Risk: Coordinate Precision Loss at Extreme Zoom
 
-**Mitigation**: Use double precision for all coordinate calculations, validate bounds.**Alternative**: Switch to arbitrary precision library (overkill for 10000x max zoom).
+**Mitigation**: Use long double precision for all coordinate calculations, validate bounds.**Alternative**: Switch to arbitrary precision library (overkill for 10000x max zoom).
 
 ## 11. Open Questions
 

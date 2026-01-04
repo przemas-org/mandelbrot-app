@@ -68,7 +68,7 @@ public:
      * 
      * Thread-safe: Uses mutex lock for state modification.
      */
-    void applyZoom(double factor, double centerX, double centerY);
+    void applyZoom(long double factor, long double centerX, long double centerY);
     
     /**
      * @brief Apply pan transformation with boundary constraints
@@ -81,7 +81,7 @@ public:
      * 
      * Thread-safe: Uses mutex lock for state modification.
      */
-    void applyPan(double deltaX, double deltaY);
+    void applyPan(long double deltaX, long double deltaY);
     
     /**
      * @brief Reset viewport to initial configuration
@@ -106,7 +106,7 @@ public:
      * Returns the current calculated bounds accounting for zoom and pan.
      * Thread-safe: Uses mutex lock for state access.
      */
-    void getCurrentBounds(double& xMin, double& xMax, double& yMin, double& yMax) const;
+    void getCurrentBounds(long double& xMin, long double& xMax, long double& yMin, long double& yMax) const;
     
     /**
      * @brief Get current zoom level
@@ -114,7 +114,7 @@ public:
      * 
      * Thread-safe: Uses mutex lock for state access.
      */
-    double getZoomLevel() const;
+    long double getZoomLevel() const;
     
     /**
      * @brief Get current interaction mode
@@ -140,7 +140,7 @@ public:
      * 
      * Thread-safe: Uses mutex lock for state access.
      */
-    void getPanOffset(double& panX, double& panY) const;
+    void getPanOffset(long double& panX, long double& panY) const;
 
 private:
     /**
@@ -160,26 +160,26 @@ private:
     void updateCurrentBounds();
     
     // Initial configuration (immutable after construction)
-    double m_initialXMin;
-    double m_initialXMax;
-    double m_initialYMin;
-    double m_initialYMax;
+    long double m_initialXMin;
+    long double m_initialXMax;
+    long double m_initialYMin;
+    long double m_initialYMax;
     
     // Zoom limits (from AppConfig)
-    double m_minZoomLevel;
-    double m_maxZoomLevel;
+    long double m_minZoomLevel;
+    long double m_maxZoomLevel;
     
     // Current state (mutable)
-    double m_zoomLevel;        ///< Current zoom factor (1.0 = default)
-    double m_panOffsetX;       ///< Pan offset in X (world coordinates)
-    double m_panOffsetY;       ///< Pan offset in Y (world coordinates)
+    long double m_zoomLevel;        ///< Current zoom factor (1.0 = default)
+    long double m_panOffsetX;       ///< Pan offset in X (world coordinates)
+    long double m_panOffsetY;       ///< Pan offset in Y (world coordinates)
     InteractionMode m_interactionMode;  ///< Current interaction state
     
     // Calculated current bounds (updated by updateCurrentBounds)
-    double m_currentXMin;
-    double m_currentXMax;
-    double m_currentYMin;
-    double m_currentYMax;
+    long double m_currentXMin;
+    long double m_currentXMax;
+    long double m_currentYMin;
+    long double m_currentYMax;
     
     // Thread safety
     mutable std::mutex m_stateMutex;  ///< Protects all mutable state

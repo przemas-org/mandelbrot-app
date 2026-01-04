@@ -105,7 +105,7 @@ TEST_F(DataWorkerTest, GenerationRunsOnBackgroundThread) {
             : threadId(tid), started(s) {}
         
         std::unique_ptr<PixelBuffer> generateData(
-            double, double, double, double, int width, int height) override {
+            long double, long double, long double, long double, int width, int height) override {
             *threadId = QThread::currentThreadId();
             *started = true;
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -239,7 +239,7 @@ TEST_F(DataWorkerTest, ProviderExceptionEmitsErrorSignal) {
     class ExceptionProvider : public IDataProvider {
     public:
         std::unique_ptr<PixelBuffer> generateData(
-            double, double, double, double, int, int) override {
+            long double, long double, long double, long double, int, int) override {
             throw std::runtime_error("Test exception");
         }
     };
@@ -272,7 +272,7 @@ TEST_F(DataWorkerTest, ProviderReturnsNullptrEmitsError) {
     class NullProvider : public IDataProvider {
     public:
         std::unique_ptr<PixelBuffer> generateData(
-            double, double, double, double, int, int) override {
+            long double, long double, long double, long double, int, int) override {
             return nullptr;
         }
     };
@@ -307,7 +307,7 @@ TEST_F(DataWorkerTest, ErrorDoesNotCrashApplication) {
         int callCount = 0;
         
         std::unique_ptr<PixelBuffer> generateData(
-            double, double, double, double, int, int) override {
+            long double, long double, long double, long double, int, int) override {
             callCount++;
             if (callCount == 1) {
                 throw std::runtime_error("Standard exception");
@@ -341,7 +341,7 @@ TEST_F(DataWorkerTest, InvalidDimensionsEmitError) {
     class WrongSizeProvider : public IDataProvider {
     public:
         std::unique_ptr<PixelBuffer> generateData(
-            double, double, double, double, int, int) override {
+            long double, long double, long double, long double, int, int) override {
             // Return buffer with different size than requested
             return std::make_unique<PixelBuffer>(50, 50);
         }

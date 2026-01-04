@@ -19,7 +19,7 @@ Successfully implemented mouse wheel zoom interaction with discrete 4× zoom ste
 **Changes:**
 - Added `#include "../interaction/viewport_state.h"` and `#include <QWheelEvent>`
 - Added `ViewportState m_viewportState` member variable
-- Added `double m_zoomStepFactor` member to store zoom step configuration
+- Added `long double m_zoomStepFactor` member to store zoom step configuration
 - Updated constructor signature: `ViewportRenderer(QWidget* parent, const AppConfig& config)`
 - Constructor now initializes ViewportState from AppConfig
 - Added initial synchronization of CoordinateMapper from ViewportState
@@ -35,13 +35,13 @@ Rendering & Event Handling
 
 ### 2. Discrete Zoom Logic ✅
 
-**Method:** `double calculateDiscreteZoomFactor(int wheelDelta) const`
+**Method:** `long double calculateDiscreteZoomFactor(int wheelDelta) const`
 
 **Location:** `src/rendering/viewport_renderer.cpp` (private method)
 
 **Implementation:**
 ```cpp
-double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
+long double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
     // Standard wheel unit is 120 per notch
     // Positive delta = scroll up = zoom in
     // Negative delta = scroll down = zoom out
@@ -95,7 +95,7 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     int screenY = static_cast<int>(cursorPos.y());
     
     auto [worldX, worldY] = m_coordinateMapper.screenToWorld(screenX, screenY);
-    double zoomFactor = calculateDiscreteZoomFactor(wheelDelta);
+    long double zoomFactor = calculateDiscreteZoomFactor(wheelDelta);
     
     m_viewportState.applyZoom(zoomFactor, worldX, worldY);
     syncCoordinateMapper();
@@ -115,8 +115,8 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
 ```cpp
 void ViewportRenderer::syncCoordinateMapper() {
     // Get current state from ViewportState (source of truth)
-    double zoomLevel = m_viewportState.getZoomLevel();
-    double panX, panY;
+    long double zoomLevel = m_viewportState.getZoomLevel();
+    long double panX, panY;
     m_viewportState.getPanOffset(panX, panY);
     
     // Update CoordinateMapper to match ViewportState

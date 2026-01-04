@@ -14,7 +14,7 @@ January 2, 2026
 Added Qt signal to notify UI of viewport state changes:
 ```cpp
 signals:
-    void viewportStateChanged(double xMin, double xMax, double yMin, double yMax);
+    void viewportStateChanged(long double xMin, long double xMax, long double yMin, long double yMax);
 ```
 
 ### 2. Signal Emission Points
@@ -44,7 +44,7 @@ Added member variables:
 - `QPushButton* m_resetButton` - Reset view button
 
 Added private slots:
-- `updateCoordinateDisplay(double xMin, double xMax, double yMin, double yMax)` - Updates coordinate label
+- `updateCoordinateDisplay(long double xMin, long double xMax, long double yMin, long double yMax)` - Updates coordinate label
 - `handleResetButton()` - Handles reset button clicks
 
 Added private method:

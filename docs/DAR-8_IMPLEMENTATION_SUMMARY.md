@@ -42,7 +42,7 @@ Successfully implemented the thread-safe viewport state management system that t
 
 ### 3. Zoom Implementation ✅
 
-**Method:** `applyZoom(double factor, double centerX, double centerY)`
+**Method:** `applyZoom(long double factor, long double centerX, long double centerY)`
 
 **Algorithm:**
 ```
@@ -68,7 +68,7 @@ panAdjustment = offsetFromCenter × (1 - zoomRatio)
 
 ### 4. Pan Implementation ✅
 
-**Method:** `applyPan(double deltaX, double deltaY)`
+**Method:** `applyPan(long double deltaX, long double deltaY)`
 
 **Algorithm:**
 ```

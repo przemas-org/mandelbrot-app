@@ -10,7 +10,7 @@
 class ZoomInteractionTest : public ::testing::Test {
 protected:
     // Tolerance for floating-point comparisons
-    static constexpr double EPSILON = 1e-10;
+    static constexpr long double EPSILON = 1e-10;
     
     void SetUp() override {
         // Qt requires QApplication instance for QWidget creation
@@ -52,13 +52,13 @@ TEST_F(ZoomInteractionTest, DiscreteZoomFactor_ZoomIn) {
     // So we'll test the logic through ViewportState behavior
     
     ViewportState state(config);
-    double initialZoom = state.getZoomLevel();
+    long double initialZoom = state.getZoomLevel();
     EXPECT_DOUBLE_EQ(initialZoom, 1.0);
     
     // Apply zoom with factor 4.0 (simulating zoom in)
     state.applyZoom(4.0, 0.0, 0.0);
     
-    double newZoom = state.getZoomLevel();
+    long double newZoom = state.getZoomLevel();
     EXPECT_DOUBLE_EQ(newZoom, 4.0);
 }
 
@@ -73,7 +73,7 @@ TEST_F(ZoomInteractionTest, DiscreteZoomFactor_ZoomOut) {
     // Then zoom out by factor 0.25 (1/4)
     state.applyZoom(0.25, 0.0, 0.0);
     
-    double finalZoom = state.getZoomLevel();
+    long double finalZoom = state.getZoomLevel();
     EXPECT_NEAR(finalZoom, 1.0, EPSILON);
 }
 
@@ -138,27 +138,27 @@ TEST_F(ZoomInteractionTest, ZoomCenterPreservation) {
     ViewportState state(config);
     
     // Get initial bounds
-    double xMin1, xMax1, yMin1, yMax1;
+    long double xMin1, xMax1, yMin1, yMax1;
     state.getCurrentBounds(xMin1, xMax1, yMin1, yMax1);
     
-    double initialCenterX = (xMin1 + xMax1) / 2.0;
-    double initialCenterY = (yMin1 + yMax1) / 2.0;
+    long double initialCenterX = (xMin1 + xMax1) / 2.0;
+    long double initialCenterY = (yMin1 + yMax1) / 2.0;
     
     // Zoom in centered on a specific point (e.g., 0.5, 0.5)
-    double zoomCenterX = 0.5;
-    double zoomCenterY = 0.5;
+    long double zoomCenterX = 0.5;
+    long double zoomCenterY = 0.5;
     state.applyZoom(4.0, zoomCenterX, zoomCenterY);
     
     // The zoom center point should have maintained its position
     // This is verified by checking the bounds have adjusted correctly
-    double xMin2, xMax2, yMin2, yMax2;
+    long double xMin2, xMax2, yMin2, yMax2;
     state.getCurrentBounds(xMin2, xMax2, yMin2, yMax2);
     
     // At 4x zoom, the visible range should be 1/4 of original
-    double originalRangeX = xMax1 - xMin1;
-    double originalRangeY = yMax1 - yMin1;
-    double newRangeX = xMax2 - xMin2;
-    double newRangeY = yMax2 - yMin2;
+    long double originalRangeX = xMax1 - xMin1;
+    long double originalRangeY = yMax1 - yMin1;
+    long double newRangeX = xMax2 - xMin2;
+    long double newRangeY = yMax2 - yMin2;
     
     EXPECT_NEAR(newRangeX, originalRangeX / 4.0, EPSILON);
     EXPECT_NEAR(newRangeY, originalRangeY / 4.0, EPSILON);
@@ -171,7 +171,7 @@ TEST_F(ZoomInteractionTest, ZoomAtCorner) {
     // Zoom centered on top-left corner (world coords: -2.0, 1.5)
     state.applyZoom(2.0, -2.0, 1.5);
     
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     state.getCurrentBounds(xMin, xMax, yMin, yMax);
     
     // Verify bounds changed correctly
@@ -186,7 +186,7 @@ TEST_F(ZoomInteractionTest, ZoomAtCorner) {
 TEST_F(ZoomInteractionTest, ZeroWheelDelta) {
     ViewportState state(config);
     
-    double initialZoom = state.getZoomLevel();
+    long double initialZoom = state.getZoomLevel();
     
     // Apply zoom with factor 1.0 (no change)
     state.applyZoom(1.0, 0.0, 0.0);
@@ -200,14 +200,14 @@ TEST_F(ZoomInteractionTest, ZoomStepFactorLogic) {
     // Positive wheel delta (>0) → zoom in → multiply by stepFactor
     // Negative wheel delta (<0) → zoom out → divide by stepFactor (multiply by 1/stepFactor)
     
-    double stepFactor = config.zoomStepFactor;  // 4.0
+    long double stepFactor = config.zoomStepFactor;  // 4.0
     
     // Zoom in factor
-    double zoomInFactor = stepFactor;
+    long double zoomInFactor = stepFactor;
     EXPECT_DOUBLE_EQ(zoomInFactor, 4.0);
     
     // Zoom out factor
-    double zoomOutFactor = 1.0 / stepFactor;
+    long double zoomOutFactor = 1.0 / stepFactor;
     EXPECT_DOUBLE_EQ(zoomOutFactor, 0.25);
     
     // Verify round-trip: zoom in then zoom out returns to original
@@ -261,7 +261,7 @@ TEST_F(ZoomInteractionTest, ZoomBoundsConsistency) {
     for (int i = 0; i < 5; ++i) {
         state.applyZoom(4.0, 0.0, 0.0);
         
-        double xMin, xMax, yMin, yMax;
+        long double xMin, xMax, yMin, yMax;
         state.getCurrentBounds(xMin, xMax, yMin, yMax);
         
         EXPECT_LT(xMin, xMax);
@@ -273,7 +273,7 @@ TEST_F(ZoomInteractionTest, ZoomBoundsConsistency) {
     for (int i = 0; i < 3; ++i) {
         state.applyZoom(0.25, 0.0, 0.0);
         
-        double xMin, xMax, yMin, yMax;
+        long double xMin, xMax, yMin, yMax;
         state.getCurrentBounds(xMin, xMax, yMin, yMax);
         
         EXPECT_LT(xMin, xMax);
@@ -286,9 +286,9 @@ TEST_F(ZoomInteractionTest, ZoomAtDifferentPositions) {
     // Test zooming at various positions to ensure center preservation works everywhere
     
     struct TestCase {
-        double centerX;
-        double centerY;
-        double zoomFactor;
+        long double centerX;
+        long double centerY;
+        long double zoomFactor;
     };
     
     std::vector<TestCase> testCases = {
@@ -306,7 +306,7 @@ TEST_F(ZoomInteractionTest, ZoomAtDifferentPositions) {
         EXPECT_DOUBLE_EQ(state.getZoomLevel(), tc.zoomFactor);
         
         // Verify bounds are valid
-        double xMin, xMax, yMin, yMax;
+        long double xMin, xMax, yMin, yMax;
         state.getCurrentBounds(xMin, xMax, yMin, yMax);
         EXPECT_LT(xMin, xMax);
         EXPECT_LT(yMin, yMax);

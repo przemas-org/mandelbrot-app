@@ -32,8 +32,8 @@ public:
     bool hasPendingRefresh() const;
     
 signals:
-    void refreshRequested(double xMin, double xMax, 
-                         double yMin, double yMax);
+    void refreshRequested(long double xMin, long double xMax, 
+                         long double yMin, long double yMax);
     
 private slots:
     void onTimerTimeout();
@@ -204,7 +204,7 @@ protected:
         
         // Connect signal to test spy
         QObject::connect(refreshManager, &DataRefreshManager::refreshRequested,
-            [this](double xMin, double xMax, double yMin, double yMax) {
+            [this](long double xMin, long double xMax, long double yMin, long double yMax) {
                 signalEmitted = true;
                 signalEmitCount++;
                 lastXMin = xMin; lastXMax = xMax;

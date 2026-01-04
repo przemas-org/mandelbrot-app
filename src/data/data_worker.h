@@ -101,7 +101,7 @@ public slots:
      * 
      * Thread-safe: Uses mutex and atomic operations.
      */
-    void requestGeneration(double xMin, double xMax, double yMin, double yMax);
+    void requestGeneration(long double xMin, long double xMax, long double yMin, long double yMax);
     
     /**
      * @brief Cancel current generation request
@@ -166,7 +166,7 @@ private slots:
      * 
      * Note: Always runs on worker thread, not UI thread.
      */
-    void performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId);
+    void performGeneration(long double xMin, long double xMax, long double yMin, long double yMax, int requestId);
 
 private:
     IDataProvider* m_provider;           ///< Data provider (not owned, must outlive this object)

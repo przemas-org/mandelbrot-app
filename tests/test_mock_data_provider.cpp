@@ -386,7 +386,7 @@ TEST_F(MockDataProviderTest, ConcurrentGenerationCalls) {
         threads.emplace_back([this, &successCount, &failureCount, callsPerThread, i]() {
             for (int j = 0; j < callsPerThread; ++j) {
                 // Use different coordinates for each thread to test pattern generation
-                double offset = static_cast<double>(i) * 0.1;
+                long double offset = static_cast<long double>(i) * 0.1;
                 auto buffer = providerNoDelay->generateData(
                     -1.0 + offset, 1.0 + offset, 
                     -1.0 + offset, 1.0 + offset, 
@@ -444,7 +444,7 @@ TEST_F(MockDataProviderTest, ConcurrentWithDelayProvider) {
     
     for (int i = 0; i < numThreads; ++i) {
         threads.emplace_back([this, &successCount, i]() {
-            double offset = static_cast<double>(i) * 0.2;
+            long double offset = static_cast<long double>(i) * 0.2;
             auto buffer = providerWithDelay->generateData(
                 -1.0 + offset, 1.0 + offset,
                 -1.0 + offset, 1.0 + offset,

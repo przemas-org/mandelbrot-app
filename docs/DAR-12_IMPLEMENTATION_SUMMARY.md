@@ -29,7 +29,7 @@ public:
     ~DataWorker() override;
 
 public slots:
-    void requestGeneration(double xMin, double xMax, double yMin, double yMax);
+    void requestGeneration(long double xMin, long double xMax, long double yMin, long double yMax);
     void cancelCurrentRequest();
 
 signals:
@@ -37,7 +37,7 @@ signals:
     void generationError(const QString& errorMessage);
 
 private:
-    void performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId);
+    void performGeneration(long double xMin, long double xMax, long double yMin, long double yMax, int requestId);
     
     IDataProvider* m_provider;
     int m_viewportWidth;

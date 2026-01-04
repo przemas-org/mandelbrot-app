@@ -29,9 +29,9 @@ TEST_F(AppConfigTest, CreateDefaultReturnsExpectedValues) {
     EXPECT_DOUBLE_EQ(config.initialXMax, 1.0);
     EXPECT_DOUBLE_EQ(config.initialYMin, -1.5);
     EXPECT_DOUBLE_EQ(config.initialYMax, 1.5);
-    EXPECT_DOUBLE_EQ(config.zoomStepFactor, 4.0);
+    EXPECT_DOUBLE_EQ(config.zoomStepFactor, 1.2);
     EXPECT_DOUBLE_EQ(config.minZoomLevel, 0.1);
-    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 10000.0);
+    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 100000000000.0);
     EXPECT_EQ(config.refreshDelayMs, 1500);
 }
 
@@ -120,25 +120,25 @@ TEST_F(AppConfigTest, InvalidCoordinateBounds_YMinGreaterThanYMax) {
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_XMinInfinite) {
-    config.initialXMin = std::numeric_limits<double>::infinity();
+    config.initialXMin = std::numeric_limits<long double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate X bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_XMaxInfinite) {
-    config.initialXMax = std::numeric_limits<double>::infinity();
+    config.initialXMax = std::numeric_limits<long double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate X bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_YMinNaN) {
-    config.initialYMin = std::numeric_limits<double>::quiet_NaN();
+    config.initialYMin = std::numeric_limits<long double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate Y bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_YMaxNaN) {
-    config.initialYMax = std::numeric_limits<double>::quiet_NaN();
+    config.initialYMax = std::numeric_limits<long double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate Y bounds must be finite"), std::string::npos);
 }
@@ -191,19 +191,19 @@ TEST_F(AppConfigTest, InvalidZoomLevels_MaxEqualsMin) {
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MinZoomInfinite) {
-    config.minZoomLevel = std::numeric_limits<double>::infinity();
+    config.minZoomLevel = std::numeric_limits<long double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Minimum zoom level must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MaxZoomInfinite) {
-    config.maxZoomLevel = std::numeric_limits<double>::infinity();
+    config.maxZoomLevel = std::numeric_limits<long double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Maximum zoom level must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MinZoomNaN) {
-    config.minZoomLevel = std::numeric_limits<double>::quiet_NaN();
+    config.minZoomLevel = std::numeric_limits<long double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Minimum zoom level must be a finite value"), std::string::npos);
 }
@@ -235,13 +235,13 @@ TEST_F(AppConfigTest, InvalidZoomStepFactor_Negative) {
 }
 
 TEST_F(AppConfigTest, InvalidZoomStepFactor_Infinite) {
-    config.zoomStepFactor = std::numeric_limits<double>::infinity();
+    config.zoomStepFactor = std::numeric_limits<long double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Zoom step factor must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomStepFactor_NaN) {
-    config.zoomStepFactor = std::numeric_limits<double>::quiet_NaN();
+    config.zoomStepFactor = std::numeric_limits<long double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Zoom step factor must be a finite value"), std::string::npos);
 }

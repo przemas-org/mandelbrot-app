@@ -106,8 +106,8 @@ void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
     auto [world1X, world1Y] = m_coordinateMapper.screenToWorld(0, 0);
     auto [world2X, world2Y] = m_coordinateMapper.screenToWorld(deltaScreenX, deltaScreenY);
     
-    double deltaWorldX = world2X - world1X;
-    double deltaWorldY = world2Y - world1Y;
+    long double deltaWorldX = world2X - world1X;
+    long double deltaWorldY = world2Y - world1Y;
     
     // Apply pan with inverted delta (drag right = pan left)
     m_viewportState.applyPan(-deltaWorldX, -deltaWorldY);
@@ -354,8 +354,8 @@ The pan boundary constraints are implemented in `ViewportState::updateCurrentBou
 
 **Constraint Algorithm:**
 ```cpp
-double desiredCenterX = initialCenterX + panOffsetX;
-double constrainedCenterX = clamp(desiredCenterX, initialXMin, initialXMax);
+long double desiredCenterX = initialCenterX + panOffsetX;
+long double constrainedCenterX = clamp(desiredCenterX, initialXMin, initialXMax);
 ```
 
 ## Files Created/Modified

@@ -3,15 +3,15 @@
 
 // Generate data implementation
 std::unique_ptr<PixelBuffer> MandelbrotDataProvider::generateData(
-    const double xMin, const double xMax,
-    const double yMin, const double yMax,
+    const long double xMin, const long double xMax,
+    const long double yMin, const long double yMax,
     const int width, const int height
 ) {
     mandelbrot::MandelbrotConfig config {
         std::thread::hardware_concurrency(),
         static_cast<std::uint32_t>(width),
         static_cast<std::uint32_t>(height),
-        8192,
+        16300,
     };
 
     mandelbrot::MandelbrotRenderer mandelbrotRenderer {config};

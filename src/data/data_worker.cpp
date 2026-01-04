@@ -34,7 +34,7 @@ DataWorker::~DataWorker() {
     delete m_workerThread;
 }
 
-void DataWorker::requestGeneration(double xMin, double xMax, double yMin, double yMax) {
+void DataWorker::requestGeneration(long double xMin, long double xMax, long double yMin, long double yMax) {
     QMutexLocker locker(&m_requestMutex);
     
     // Increment request ID to invalidate any in-flight requests
@@ -59,7 +59,7 @@ void DataWorker::setViewportDimensions(int width, int height) {
     m_viewportHeight = height;
 }
 
-void DataWorker::performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId) {
+void DataWorker::performGeneration(long double xMin, long double xMax, long double yMin, long double yMax, int requestId) {
     // Check if this request is still current before starting
     if (requestId != m_currentRequestId.load()) {
         // Request was cancelled, don't proceed

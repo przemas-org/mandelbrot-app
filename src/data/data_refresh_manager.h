@@ -137,7 +137,7 @@ signals:
      * 
      * Note: This signal is emitted from the UI thread.
      */
-    void refreshRequested(double xMin, double xMax, double yMin, double yMax);
+    void refreshRequested(long double xMin, long double xMax, long double yMin, long double yMax);
 
 private slots:
     /**

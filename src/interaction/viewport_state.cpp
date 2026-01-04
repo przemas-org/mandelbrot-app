@@ -23,25 +23,25 @@ ViewportState::ViewportState(const AppConfig& config)
     updateCurrentBounds();
 }
 
-void ViewportState::applyZoom(double factor, double centerX, double centerY) {
+void ViewportState::applyZoom(long double factor, long double centerX, long double centerY) {
     std::lock_guard<std::mutex> lock(m_stateMutex);
     
     // Calculate new zoom level
-    double newZoomLevel = m_zoomLevel * factor;
+    long double newZoomLevel = m_zoomLevel * factor;
     
     // Clamp to valid range
     newZoomLevel = std::clamp(newZoomLevel, m_minZoomLevel, m_maxZoomLevel);
     
     // Calculate current viewport center before zoom
-    double currentCenterX = (m_currentXMin + m_currentXMax) / 2.0;
-    double currentCenterY = (m_currentYMin + m_currentYMax) / 2.0;
+    long double currentCenterX = (m_currentXMin + m_currentXMax) / 2.0;
+    long double currentCenterY = (m_currentYMin + m_currentYMax) / 2.0;
     
     // Calculate offset from viewport center to zoom center
-    double offsetX = centerX - currentCenterX;
-    double offsetY = centerY - currentCenterY;
+    long double offsetX = centerX - currentCenterX;
+    long double offsetY = centerY - currentCenterY;
     
     // Apply zoom
-    double oldZoom = m_zoomLevel;
+    long double oldZoom = m_zoomLevel;
     m_zoomLevel = newZoomLevel;
     
     // Adjust pan offset to keep zoom center point fixed
@@ -49,7 +49,7 @@ void ViewportState::applyZoom(double factor, double centerX, double centerY) {
     // When zooming in, we need to adjust the pan to compensate
     if (oldZoom != newZoomLevel) {
         // Calculate how much the viewport range changed
-        double zoomRatio = oldZoom / newZoomLevel;
+        long double zoomRatio = oldZoom / newZoomLevel;
         
         // Adjust pan offset to keep the zoom center point stationary
         // The center point moves relative to the viewport center during zoom
@@ -61,7 +61,7 @@ void ViewportState::applyZoom(double factor, double centerX, double centerY) {
     updateCurrentBounds();
 }
 
-void ViewportState::applyPan(double deltaX, double deltaY) {
+void ViewportState::applyPan(long double deltaX, long double deltaY) {
     std::lock_guard<std::mutex> lock(m_stateMutex);
     
     // Update pan offset
@@ -85,7 +85,7 @@ void ViewportState::reset() {
     updateCurrentBounds();
 }
 
-void ViewportState::getCurrentBounds(double& xMin, double& xMax, double& yMin, double& yMax) const {
+void ViewportState::getCurrentBounds(long double& xMin, long double& xMax, long double& yMin, long double& yMax) const {
     std::lock_guard<std::mutex> lock(m_stateMutex);
     
     xMin = m_currentXMin;
@@ -94,7 +94,7 @@ void ViewportState::getCurrentBounds(double& xMin, double& xMax, double& yMin, d
     yMax = m_currentYMax;
 }
 
-double ViewportState::getZoomLevel() const {
+long double ViewportState::getZoomLevel() const {
     std::lock_guard<std::mutex> lock(m_stateMutex);
     return m_zoomLevel;
 }
@@ -109,7 +109,7 @@ void ViewportState::setInteractionMode(InteractionMode mode) {
     m_interactionMode = mode;
 }
 
-void ViewportState::getPanOffset(double& panX, double& panY) const {
+void ViewportState::getPanOffset(long double& panX, long double& panY) const {
     std::lock_guard<std::mutex> lock(m_stateMutex);
     panX = m_panOffsetX;
     panY = m_panOffsetY;
@@ -119,24 +119,24 @@ void ViewportState::updateCurrentBounds() {
     // Note: This method assumes the caller already holds the mutex lock
     
     // Calculate initial center point
-    double initialCenterX = (m_initialXMin + m_initialXMax) / 2.0;
-    double initialCenterY = (m_initialYMin + m_initialYMax) / 2.0;
+    long double initialCenterX = (m_initialXMin + m_initialXMax) / 2.0;
+    long double initialCenterY = (m_initialYMin + m_initialYMax) / 2.0;
     
     // Calculate initial ranges
-    double initialRangeX = m_initialXMax - m_initialXMin;
-    double initialRangeY = m_initialYMax - m_initialYMin;
+    long double initialRangeX = m_initialXMax - m_initialXMin;
+    long double initialRangeY = m_initialYMax - m_initialYMin;
     
     // Apply zoom: at 2x zoom, visible range is halved
-    double visibleRangeX = initialRangeX / m_zoomLevel;
-    double visibleRangeY = initialRangeY / m_zoomLevel;
+    long double visibleRangeX = initialRangeX / m_zoomLevel;
+    long double visibleRangeY = initialRangeY / m_zoomLevel;
     
     // Calculate desired center with pan offset
-    double desiredCenterX = initialCenterX + m_panOffsetX;
-    double desiredCenterY = initialCenterY + m_panOffsetY;
+    long double desiredCenterX = initialCenterX + m_panOffsetX;
+    long double desiredCenterY = initialCenterY + m_panOffsetY;
     
     // Apply center constraints: keep center within initial bounds
-    double constrainedCenterX = std::clamp(desiredCenterX, m_initialXMin, m_initialXMax);
-    double constrainedCenterY = std::clamp(desiredCenterY, m_initialYMin, m_initialYMax);
+    long double constrainedCenterX = std::clamp(desiredCenterX, m_initialXMin, m_initialXMax);
+    long double constrainedCenterY = std::clamp(desiredCenterY, m_initialYMin, m_initialYMax);
     
     // Calculate current bounds from constrained center and zoomed range
     m_currentXMin = constrainedCenterX - visibleRangeX / 2.0;

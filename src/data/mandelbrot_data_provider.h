@@ -9,7 +9,7 @@ public:
     ~MandelbrotDataProvider() override = default;
 
     std::unique_ptr<PixelBuffer> generateData(
-        double xMin, double xMax, double yMin, double yMax, int width, int height) override;
+        long double xMin, long double xMax, long double yMin, long double yMax, int width, int height) override;
 
 };
 

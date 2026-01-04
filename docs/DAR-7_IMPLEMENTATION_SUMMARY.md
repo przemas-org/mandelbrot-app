@@ -31,16 +31,16 @@ Successfully implemented the coordinate transformation system that translates be
 
 **Screen to World (`screenToWorld`):**
 ```cpp
-std::pair<double, double> screenToWorld(int screenX, int screenY) const;
+std::pair<long double, long double> screenToWorld(int screenX, int screenY) const;
 ```
 - Converts pixel coordinates (origin: top-left) to Cartesian world coordinates
 - Accounts for current zoom level and pan offset
 - Y-axis is flipped (screen Y increases downward, world Y increases upward)
-- Uses double precision for accurate calculations
+- Uses long double precision for accurate calculations
 
 **World to Screen (`worldToScreen`):**
 ```cpp
-std::pair<int, int> worldToScreen(double worldX, double worldY) const;
+std::pair<int, int> worldToScreen(long double worldX, long double worldY) const;
 ```
 - Converts world coordinates to pixel coordinates
 - Inverse of screenToWorld transformation
@@ -225,7 +225,7 @@ constrainedCenter = clamp(desiredCenter, initialMin, initialMax)
 - **Coordinate Transformations:** O(1) constant time
 - **Matrix Generation:** O(1) constant time (16 float operations)
 - **Memory Footprint:** ~120 bytes per CoordinateMapper instance
-- **Precision:** Double precision (64-bit) for all calculations
+- **Precision:** long double precision (64-bit) for all calculations
 - **No Dynamic Allocation:** All operations use stack memory
 
 ## Future Integration Notes

@@ -133,7 +133,7 @@ void MainWindow::setupToolBar() {
     m_toolbar->addWidget(m_resetButton);
 }
 
-void MainWindow::updateCoordinateDisplay(double xMin, double xMax, double yMin, double yMax, double zoomLevel) {
+void MainWindow::updateCoordinateDisplay(long double xMin, long double xMax, long double yMin, long double yMax, long double zoomLevel) {
     // Format coordinates with 3 decimal places (DAR-14)
     QString coordText = QString("X: [%1, %2]  Y: [%3, %4]")
         .arg(xMin, 0, 'f', 10)

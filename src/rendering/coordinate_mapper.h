@@ -13,7 +13,7 @@
  * 
  * Coordinate Systems:
  * - Screen Space: Origin at top-left (0,0), Y increases downward, integer pixels
- * - World Space: Cartesian coordinates, center-based, Y increases upward, double precision
+ * - World Space: Cartesian coordinates, center-based, Y increases upward, long double precision
  * 
  * Requirements (DAR-7):
  * - Screen-to-world and world-to-screen conversions are invertible
@@ -32,10 +32,12 @@ public:
      * @param initialYMax Maximum Y coordinate of initial world bounds
      * @param viewportWidth Initial viewport width in pixels
      * @param viewportHeight Initial viewport height in pixels
+     * @param maxZoomLevel Maximum zoom level
      */
-    CoordinateMapper(double initialXMin, double initialXMax,
-                     double initialYMin, double initialYMax,
-                     int viewportWidth = 800, int viewportHeight = 800);
+    CoordinateMapper(long double initialXMin, long double initialXMax,
+                     long double initialYMin, long double initialYMax,
+                     int viewportWidth = 800, int viewportHeight = 800,
+                     long double maxZoomLevel = 10000.0);
     
     /**
      * @brief Convert screen pixel coordinates to world coordinates
@@ -46,7 +48,7 @@ public:
      * Accounts for current zoom level and pan offset. Screen coordinates outside
      * viewport bounds are extrapolated using the same linear transformation.
      */
-    std::pair<double, double> screenToWorld(int screenX, int screenY) const;
+    std::pair<long double, long double> screenToWorld(int screenX, int screenY) const;
     
     /**
      * @brief Convert world coordinates to screen pixel coordinates
@@ -57,7 +59,7 @@ public:
      * Inverse of screenToWorld(). World coordinates outside visible bounds
      * will map to screen coordinates outside viewport (may be negative or > viewport size).
      */
-    std::pair<int, int> worldToScreen(double worldX, double worldY) const;
+    std::pair<int, int> worldToScreen(long double worldX, long double worldY) const;
     
     /**
      * @brief Generate OpenGL transformation matrix for current view
@@ -85,7 +87,7 @@ public:
      * @param yMax Maximum Y coordinate
      * @return true if bounds are valid (min < max for both axes), false otherwise
      */
-    bool validateBounds(double xMin, double xMax, double yMin, double yMax) const;
+    bool validateBounds(long double xMin, long double xMax, long double yMin, long double yMax) const;
     
     /**
      * @brief Set zoom level and recalculate view bounds
@@ -95,7 +97,7 @@ public:
      * range is inversely proportional to zoom level (2× zoom = half the range).
      * Zoom is clamped to valid range and pan constraints are reapplied.
      */
-    void setZoom(double zoomLevel);
+    void setZoom(long double zoomLevel);
     
     /**
      * @brief Set pan offset and recalculate view bounds
@@ -105,7 +107,7 @@ public:
      * Pan moves the viewport center in world space. Center-constrained panning
      * ensures the viewport center stays within initial coordinate bounds.
      */
-    void setPan(double panX, double panY);
+    void setPan(long double panX, long double panY);
     
     /**
      * @brief Reset to initial state (zoom=1.0, pan=0.0, center at initial bounds center)
@@ -123,7 +125,7 @@ public:
      * @brief Get current zoom level
      * @return Current zoom factor (1.0 = default)
      */
-    double getZoomLevel() const;
+    long double getZoomLevel() const;
     
     /**
      * @brief Get current visible coordinate bounds
@@ -132,7 +134,7 @@ public:
      * @param yMin Output: minimum Y coordinate of visible area
      * @param yMax Output: maximum Y coordinate of visible area
      */
-    void getCurrentBounds(double& xMin, double& xMax, double& yMin, double& yMax) const;
+    void getCurrentBounds(long double& xMin, long double& xMax, long double& yMin, long double& yMax) const;
 
 private:
     /**
@@ -145,29 +147,29 @@ private:
     void updateCurrentBounds();
     
     // Initial coordinate bounds (never changed after construction)
-    double m_initialXMin;
-    double m_initialXMax;
-    double m_initialYMin;
-    double m_initialYMax;
+    long double m_initialXMin;
+    long double m_initialXMax;
+    long double m_initialYMin;
+    long double m_initialYMax;
     
     // Current viewport dimensions (screen pixels)
     int m_viewportWidth;
     int m_viewportHeight;
     
     // Zoom and pan state
-    double m_zoomLevel;    ///< Current zoom factor (1.0 = default)
-    double m_panX;         ///< Pan offset in X (world coordinates)
-    double m_panY;         ///< Pan offset in Y (world coordinates)
+    long double m_zoomLevel;    ///< Current zoom factor (1.0 = default)
+    long double m_panX;         ///< Pan offset in X (world coordinates)
+    long double m_panY;         ///< Pan offset in Y (world coordinates)
     
     // Zoom limits (from AppConfig defaults)
-    double m_minZoomLevel;  ///< Minimum zoom level (0.1)
-    double m_maxZoomLevel;  ///< Maximum zoom level (10000.0)
+    long double m_minZoomLevel;  ///< Minimum zoom level (0.1)
+    long double m_maxZoomLevel;  ///< Maximum zoom level (10000.0)
     
     // Current visible bounds (calculated from zoom + pan + constraints)
-    double m_currentXMin;
-    double m_currentXMax;
-    double m_currentYMin;
-    double m_currentYMax;
+    long double m_currentXMin;
+    long double m_currentXMax;
+    long double m_currentYMin;
+    long double m_currentYMax;
 };
 
 #endif // COORDINATE_MAPPER_H

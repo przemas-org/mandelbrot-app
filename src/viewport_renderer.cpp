@@ -275,11 +275,11 @@ void ViewportRenderer::paintGL() {
         mvpMatrix[12] = 0.0f; mvpMatrix[13] = 0.0f; mvpMatrix[14] = 0.0f; mvpMatrix[15] = 1.0f;
     } else {
         // Get current viewport bounds
-        double currentXMin, currentXMax, currentYMin, currentYMax;
+        long double currentXMin, currentXMax, currentYMin, currentYMax;
         m_viewportState.getCurrentBounds(currentXMin, currentXMax, currentYMin, currentYMax);
         
         // Check if texture bounds match current bounds
-        const double epsilon = 1e-9;
+        const long double epsilon = 1e-9;
         bool boundsMatch = (std::abs(m_textureXMin - currentXMin) < epsilon &&
                            std::abs(m_textureXMax - currentXMax) < epsilon &&
                            std::abs(m_textureYMin - currentYMin) < epsilon &&
@@ -298,21 +298,21 @@ void ViewportRenderer::paintGL() {
             // Calculate how texture bounds map to current viewport in NDC [-1, 1]
             // Formula: NDC_x = 2 * (texture_x - current_min) / (current_max - current_min) - 1
             
-            double currentRangeX = currentXMax - currentXMin;
-            double currentRangeY = currentYMax - currentYMin;
+            long double currentRangeX = currentXMax - currentXMin;
+            long double currentRangeY = currentYMax - currentYMin;
             
             // Scale factors: how much to scale the texture
-            double scaleX = (m_textureXMax - m_textureXMin) / currentRangeX;
-            double scaleY = (m_textureYMax - m_textureYMin) / currentRangeY;
+            long double scaleX = (m_textureXMax - m_textureXMin) / currentRangeX;
+            long double scaleY = (m_textureYMax - m_textureYMin) / currentRangeY;
             
             // Translation: where to position the texture in NDC space
-            double textureCenterX = (m_textureXMin + m_textureXMax) / 2.0;
-            double textureCenterY = (m_textureYMin + m_textureYMax) / 2.0;
-            double currentCenterX = (currentXMin + currentXMax) / 2.0;
-            double currentCenterY = (currentYMin + currentYMax) / 2.0;
+            long double textureCenterX = (m_textureXMin + m_textureXMax) / 2.0;
+            long double textureCenterY = (m_textureYMin + m_textureYMax) / 2.0;
+            long double currentCenterX = (currentXMin + currentXMax) / 2.0;
+            long double currentCenterY = (currentYMin + currentYMax) / 2.0;
             
-            double translateX = 2.0 * (textureCenterX - currentCenterX) / currentRangeX;
-            double translateY = 2.0 * (textureCenterY - currentCenterY) / currentRangeY;
+            long double translateX = 2.0 * (textureCenterX - currentCenterX) / currentRangeX;
+            long double translateY = 2.0 * (textureCenterY - currentCenterY) / currentRangeY;
             
             // Build transformation matrix (scale then translate)
             mvpMatrix[0] = static_cast<float>(scaleX); mvpMatrix[1] = 0.0f; mvpMatrix[2] = 0.0f; mvpMatrix[3] = 0.0f;
@@ -519,9 +519,9 @@ void ViewportRenderer::resetViewport() {
     update();
     
     // Emit viewport state changed signal for UI updates (DAR-14)
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
-    double zoomLevel = m_viewportState.getZoomLevel();
+    long double zoomLevel = m_viewportState.getZoomLevel();
     emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
 }
 
@@ -549,7 +549,7 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     auto [worldX, worldY] = m_coordinateMapper.screenToWorld(screenX, screenY);
     
     // Calculate discrete zoom factor
-    double zoomFactor = calculateDiscreteZoomFactor(wheelDelta);
+    long double zoomFactor = calculateDiscreteZoomFactor(wheelDelta);
     
     // Apply zoom to ViewportState centered on cursor position
     m_viewportState.applyZoom(zoomFactor, worldX, worldY);
@@ -564,9 +564,9 @@ void ViewportRenderer::wheelEvent(QWheelEvent* event) {
     update();
     
     // Emit viewport state changed signal for UI updates (DAR-14)
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
-    double zoomLevel = m_viewportState.getZoomLevel();
+    long double zoomLevel = m_viewportState.getZoomLevel();
     emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
 
     // Accept the event
@@ -608,8 +608,8 @@ void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
     auto [world1X, world1Y] = m_coordinateMapper.screenToWorld(0, 0);
     auto [world2X, world2Y] = m_coordinateMapper.screenToWorld(deltaScreenX, deltaScreenY);
     
-    double deltaWorldX = world2X - world1X;
-    double deltaWorldY = world2Y - world1Y;
+    long double deltaWorldX = world2X - world1X;
+    long double deltaWorldY = world2Y - world1Y;
     
     // Apply pan with inverted delta (drag right = pan left, revealing content to the right)
     // This is the standard pan behavior expected by users
@@ -625,9 +625,9 @@ void ViewportRenderer::mouseMoveEvent(QMouseEvent* event) {
     update();
     
     // Emit viewport state changed signal for UI updates (DAR-14)
-    double xMin, xMax, yMin, yMax;
+    long double xMin, xMax, yMin, yMax;
     m_viewportState.getCurrentBounds(xMin, xMax, yMin, yMax);
-    double zoomLevel = m_viewportState.getZoomLevel();
+    long double zoomLevel = m_viewportState.getZoomLevel();
     emit viewportStateChanged(xMin, xMax, yMin, yMax, zoomLevel);
     
     // Update last position for next delta calculation
@@ -651,7 +651,7 @@ void ViewportRenderer::mouseReleaseEvent(QMouseEvent* event) {
     }
 }
 
-double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
+long double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
     // Standard wheel unit is 120 per notch
     // Positive delta = scroll up = zoom in
     // Negative delta = scroll down = zoom out
@@ -668,8 +668,8 @@ double ViewportRenderer::calculateDiscreteZoomFactor(int wheelDelta) const {
 
 void ViewportRenderer::syncCoordinateMapper() {
     // Get current state from ViewportState (source of truth)
-    double zoomLevel = m_viewportState.getZoomLevel();
-    double panX, panY;
+    long double zoomLevel = m_viewportState.getZoomLevel();
+    long double panX, panY;
     m_viewportState.getPanOffset(panX, panY);
     
     // Update CoordinateMapper to match ViewportState
