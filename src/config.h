@@ -27,7 +27,10 @@ struct AppConfig {
     double maxZoomLevel = 1000000.0;
     
     // Refresh settings
-    int refreshDelayMs = 500;
+    int refreshDelayMs = 1500;
+    
+    // Antialiasing settings
+    int msaaSamples = 4;  // Multisample anti-aliasing samples (0=disabled, 4/8/16=quality levels)
     
     /**
      * @brief Factory method to create configuration with default values

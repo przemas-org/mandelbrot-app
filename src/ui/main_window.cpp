@@ -136,10 +136,10 @@ void MainWindow::setupToolBar() {
 void MainWindow::updateCoordinateDisplay(double xMin, double xMax, double yMin, double yMax, double zoomLevel) {
     // Format coordinates with 3 decimal places (DAR-14)
     QString coordText = QString("X: [%1, %2]  Y: [%3, %4]")
-        .arg(xMin, 0, 'f', 3)
-        .arg(xMax, 0, 'f', 3)
-        .arg(yMin, 0, 'f', 3)
-        .arg(yMax, 0, 'f', 3);
+        .arg(xMin, 0, 'f', 10)
+        .arg(xMax, 0, 'f', 10)
+        .arg(yMin, 0, 'f', 10)
+        .arg(yMax, 0, 'f', 10);
     
     m_coordinateLabel->setText(coordText);
     

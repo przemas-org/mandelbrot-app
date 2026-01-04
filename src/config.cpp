@@ -93,6 +93,15 @@ bool AppConfig::validate(std::string& errorMessage) const {
         isValid = false;
     }
     
+    // Validate MSAA settings
+    if (msaaSamples < 0) {
+        errors << "MSAA samples must be non-negative (got " << msaaSamples << ")\n";
+        isValid = false;
+    } else if (msaaSamples != 0 && msaaSamples != 4 && msaaSamples != 8 && msaaSamples != 16) {
+        errors << "MSAA samples must be 0 (disabled), 4, 8, or 16 (got " << msaaSamples << ")\n";
+        isValid = false;
+    }
+    
     errorMessage = errors.str();
     return isValid;
 }

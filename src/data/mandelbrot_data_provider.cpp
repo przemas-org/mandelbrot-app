@@ -11,7 +11,7 @@ std::unique_ptr<PixelBuffer> MandelbrotDataProvider::generateData(
         std::thread::hardware_concurrency(),
         static_cast<std::uint32_t>(width),
         static_cast<std::uint32_t>(height),
-        512,
+        8192,
     };
 
     mandelbrot::MandelbrotRenderer mandelbrotRenderer {config};
