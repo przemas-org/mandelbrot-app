@@ -18,8 +18,14 @@ class mandelbrotAppRecipe(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
 
     # Options
-    options = {"build_testing": [True, False]}
-    default_options = {"build_testing": True}
+    options = {
+        "build_testing": [True, False]
+    }
+    default_options = {
+        "build_testing": True,
+        "thread_lib/*:with_tracy": False,
+        "mandelbrot_set/*:with_tracy": False
+    }
 
     # Sources are located in the same place as this recipe, copy them to the recipe
     exports_sources = "CMakeLists.txt", "src/*", "tests/*"

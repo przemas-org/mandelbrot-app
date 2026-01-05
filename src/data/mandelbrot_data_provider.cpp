@@ -2,7 +2,7 @@
 
 MandelbrotDataProvider::MandelbrotDataProvider(int width, int height)
     : mandelbrotRenderer_({
-        4,
+        std::thread::hardware_concurrency(),
         static_cast<std::uint32_t>(width),
         static_cast<std::uint32_t>(height),
         16300,
