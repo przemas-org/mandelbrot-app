@@ -234,6 +234,7 @@ add_executable(data_worker_tests
     ${CMAKE_SOURCE_DIR}/src/data/data_worker.cpp
     ${CMAKE_SOURCE_DIR}/src/data/mock_data_provider.cpp
     ${CMAKE_SOURCE_DIR}/src/data/pixel_buffer.cpp
+    ${CMAKE_SOURCE_DIR}/src/rendering/downsampler.cpp
     ${CMAKE_SOURCE_DIR}/src/config.cpp
 )
 

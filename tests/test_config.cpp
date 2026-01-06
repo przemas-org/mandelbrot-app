@@ -31,8 +31,8 @@ TEST_F(AppConfigTest, CreateDefaultReturnsExpectedValues) {
     EXPECT_DOUBLE_EQ(config.initialYMax, 1.5);
     EXPECT_DOUBLE_EQ(config.zoomStepFactor, 1.2);
     EXPECT_DOUBLE_EQ(config.minZoomLevel, 0.1);
-    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 100000000000.0);
-    EXPECT_EQ(config.refreshDelayMs, 1500);
+    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 10000000000000.0);
+    EXPECT_EQ(config.refreshDelayMs, 700);
 }
 
 // Viewport dimension tests
@@ -120,25 +120,25 @@ TEST_F(AppConfigTest, InvalidCoordinateBounds_YMinGreaterThanYMax) {
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_XMinInfinite) {
-    config.initialXMin = std::numeric_limits<long double>::infinity();
+    config.initialXMin = std::numeric_limits<double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate X bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_XMaxInfinite) {
-    config.initialXMax = std::numeric_limits<long double>::infinity();
+    config.initialXMax = std::numeric_limits<double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate X bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_YMinNaN) {
-    config.initialYMin = std::numeric_limits<long double>::quiet_NaN();
+    config.initialYMin = std::numeric_limits<double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate Y bounds must be finite"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidCoordinateBounds_YMaxNaN) {
-    config.initialYMax = std::numeric_limits<long double>::quiet_NaN();
+    config.initialYMax = std::numeric_limits<double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Coordinate Y bounds must be finite"), std::string::npos);
 }
@@ -191,19 +191,19 @@ TEST_F(AppConfigTest, InvalidZoomLevels_MaxEqualsMin) {
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MinZoomInfinite) {
-    config.minZoomLevel = std::numeric_limits<long double>::infinity();
+    config.minZoomLevel = std::numeric_limits<double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Minimum zoom level must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MaxZoomInfinite) {
-    config.maxZoomLevel = std::numeric_limits<long double>::infinity();
+    config.maxZoomLevel = std::numeric_limits<double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Maximum zoom level must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomLevels_MinZoomNaN) {
-    config.minZoomLevel = std::numeric_limits<long double>::quiet_NaN();
+    config.minZoomLevel = std::numeric_limits<double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Minimum zoom level must be a finite value"), std::string::npos);
 }
@@ -235,13 +235,13 @@ TEST_F(AppConfigTest, InvalidZoomStepFactor_Negative) {
 }
 
 TEST_F(AppConfigTest, InvalidZoomStepFactor_Infinite) {
-    config.zoomStepFactor = std::numeric_limits<long double>::infinity();
+    config.zoomStepFactor = std::numeric_limits<double>::infinity();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Zoom step factor must be a finite value"), std::string::npos);
 }
 
 TEST_F(AppConfigTest, InvalidZoomStepFactor_NaN) {
-    config.zoomStepFactor = std::numeric_limits<long double>::quiet_NaN();
+    config.zoomStepFactor = std::numeric_limits<double>::quiet_NaN();
     EXPECT_FALSE(config.validate(errorMessage));
     EXPECT_NE(errorMessage.find("Zoom step factor must be a finite value"), std::string::npos);
 }
@@ -285,6 +285,62 @@ TEST_F(AppConfigTest, ValidRefreshDelay_Minimum) {
 
 TEST_F(AppConfigTest, ValidRefreshDelay_Maximum) {
     config.refreshDelayMs = 60000;
+    EXPECT_TRUE(config.validate(errorMessage));
+    EXPECT_TRUE(errorMessage.empty());
+}
+
+// Supersampling factor tests
+TEST_F(AppConfigTest, InvalidSupersamplingFactor_Zero) {
+    config.supersamplingFactor = 0;
+    EXPECT_FALSE(config.validate(errorMessage));
+    EXPECT_NE(errorMessage.find("Supersampling factor must be at least 1"), std::string::npos);
+}
+
+TEST_F(AppConfigTest, InvalidSupersamplingFactor_Negative) {
+    config.supersamplingFactor = -1;
+    EXPECT_FALSE(config.validate(errorMessage));
+    EXPECT_NE(errorMessage.find("Supersampling factor must be at least 1"), std::string::npos);
+}
+
+TEST_F(AppConfigTest, InvalidSupersamplingFactor_Three) {
+    config.supersamplingFactor = 3;
+    EXPECT_FALSE(config.validate(errorMessage));
+    EXPECT_NE(errorMessage.find("Supersampling factor must be 1 (disabled), 2 (2x), or 4 (4x)"), std::string::npos);
+}
+
+TEST_F(AppConfigTest, InvalidSupersamplingFactor_Eight) {
+    config.supersamplingFactor = 8;
+    EXPECT_FALSE(config.validate(errorMessage));
+    EXPECT_NE(errorMessage.find("Supersampling factor must be 1 (disabled), 2 (2x), or 4 (4x)"), std::string::npos);
+}
+
+TEST_F(AppConfigTest, ValidSupersamplingFactor_One) {
+    config.supersamplingFactor = 1;
+    EXPECT_TRUE(config.validate(errorMessage));
+    EXPECT_TRUE(errorMessage.empty());
+}
+
+TEST_F(AppConfigTest, ValidSupersamplingFactor_Two) {
+    config.supersamplingFactor = 2;
+    EXPECT_TRUE(config.validate(errorMessage));
+    EXPECT_TRUE(errorMessage.empty());
+}
+
+TEST_F(AppConfigTest, ValidSupersamplingFactor_Four) {
+    config.supersamplingFactor = 4;
+    EXPECT_TRUE(config.validate(errorMessage));
+    EXPECT_TRUE(errorMessage.empty());
+}
+
+// Supersampling filter tests (enum is always valid)
+TEST_F(AppConfigTest, ValidSupersamplingFilter_Box) {
+    config.supersamplingFilter = DownsampleFilter::BOX;
+    EXPECT_TRUE(config.validate(errorMessage));
+    EXPECT_TRUE(errorMessage.empty());
+}
+
+TEST_F(AppConfigTest, ValidSupersamplingFilter_Bilinear) {
+    config.supersamplingFilter = DownsampleFilter::BILINEAR;
     EXPECT_TRUE(config.validate(errorMessage));
     EXPECT_TRUE(errorMessage.empty());
 }

@@ -141,9 +141,6 @@ TEST_F(ZoomInteractionTest, ZoomCenterPreservation) {
     long double xMin1, xMax1, yMin1, yMax1;
     state.getCurrentBounds(xMin1, xMax1, yMin1, yMax1);
     
-    long double initialCenterX = (xMin1 + xMax1) / 2.0;
-    long double initialCenterY = (yMin1 + yMax1) / 2.0;
-    
     // Zoom in centered on a specific point (e.g., 0.5, 0.5)
     long double zoomCenterX = 0.5;
     long double zoomCenterY = 0.5;

@@ -23,8 +23,9 @@ protected:
         // Create mock data provider with short delay for testing
         provider = new MockDataProvider(50, 100);
         
-        // Create DataWorker
-        worker = new DataWorker(provider, config.viewportWidth, config.viewportHeight);
+        // Create DataWorker with default supersampling settings
+        worker = new DataWorker(provider, config.viewportWidth, config.viewportHeight,
+                               config.supersamplingFactor, config.supersamplingFilter);
         
         // Reset signal tracking
         dataReadyCount = 0;
@@ -114,7 +115,7 @@ TEST_F(DataWorkerTest, GenerationRunsOnBackgroundThread) {
     };
     
     ThreadTrackingProvider trackingProvider(&generationThreadId, &generationStarted);
-    DataWorker trackingWorker(&trackingProvider, 100, 100);
+    DataWorker trackingWorker(&trackingProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     // Request generation
     trackingWorker.requestGeneration(-1.0, 1.0, -1.0, 1.0);
@@ -133,7 +134,8 @@ TEST_F(DataWorkerTest, GenerationRunsOnBackgroundThread) {
 TEST_F(DataWorkerTest, UIRemainsResponsiveDuringGeneration) {
     // Create provider with longer delay to simulate real workload
     MockDataProvider slowProvider(200, 300);
-    DataWorker slowWorker(&slowProvider, config.viewportWidth, config.viewportHeight);
+    DataWorker slowWorker(&slowProvider, config.viewportWidth, config.viewportHeight,
+                         1, DownsampleFilter::BOX);
     
     // Request generation
     slowWorker.requestGeneration(-2.0, 1.0, -1.5, 1.5);
@@ -207,7 +209,7 @@ TEST_F(DataWorkerTest, NewRequestCancelsInFlightRequest) {
 TEST_F(DataWorkerTest, StaleResultsDiscarded) {
     // Create provider with predictable delays
     MockDataProvider fastProvider(10, 20);
-    DataWorker fastWorker(&fastProvider, 100, 100);
+    DataWorker fastWorker(&fastProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     int signalCount = 0;
     QObject::connect(&fastWorker, &DataWorker::dataReady,
@@ -245,7 +247,7 @@ TEST_F(DataWorkerTest, ProviderExceptionEmitsErrorSignal) {
     };
     
     ExceptionProvider exceptionProvider;
-    DataWorker exceptionWorker(&exceptionProvider, 100, 100);
+    DataWorker exceptionWorker(&exceptionProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     int errorEmitted = 0;
     QObject::connect(&exceptionWorker, &DataWorker::generationError,
@@ -278,7 +280,7 @@ TEST_F(DataWorkerTest, ProviderReturnsNullptrEmitsError) {
     };
     
     NullProvider nullProvider;
-    DataWorker nullWorker(&nullProvider, 100, 100);
+    DataWorker nullWorker(&nullProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     int errorEmitted = 0;
     QObject::connect(&nullWorker, &DataWorker::generationError,
@@ -320,7 +322,7 @@ TEST_F(DataWorkerTest, ErrorDoesNotCrashApplication) {
     };
     
     MultiExceptionProvider multiProvider;
-    DataWorker multiWorker(&multiProvider, 100, 100);
+    DataWorker multiWorker(&multiProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     // Request generation multiple times
     multiWorker.requestGeneration(-1.0, 1.0, -1.0, 1.0);
@@ -341,14 +343,17 @@ TEST_F(DataWorkerTest, InvalidDimensionsEmitError) {
     class WrongSizeProvider : public IDataProvider {
     public:
         std::unique_ptr<PixelBuffer> generateData(
-            long double, long double, long double, long double, int, int) override {
+            long double, long double, long double, long double, int width, int height) override {
             // Return buffer with different size than requested
+            // Ignore the requested dimensions and return wrong size
+            (void)width;
+            (void)height;
             return std::make_unique<PixelBuffer>(50, 50);
         }
     };
     
     WrongSizeProvider wrongProvider;
-    DataWorker wrongWorker(&wrongProvider, 100, 100);
+    DataWorker wrongWorker(&wrongProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     int errorEmitted = 0;
     QObject::connect(&wrongWorker, &DataWorker::generationError,
@@ -478,13 +483,174 @@ TEST_F(DataWorkerTest, BufferContentIsCopied) {
 }
 
 // ============================================================================
+// Supersampling Tests
+// ============================================================================
+
+TEST_F(DataWorkerTest, SupersamplingFactor2ProducesCorrectDimensions) {
+    // Create provider that tracks what dimensions it receives
+    int requestedWidth = 0;
+    int requestedHeight = 0;
+    
+    class DimensionTrackingProvider : public IDataProvider {
+    public:
+        int* width;
+        int* height;
+        
+        DimensionTrackingProvider(int* w, int* h) : width(w), height(h) {}
+        
+        std::unique_ptr<PixelBuffer> generateData(
+            long double, long double, long double, long double, int w, int h) override {
+            *width = w;
+            *height = h;
+            return std::make_unique<PixelBuffer>(w, h);
+        }
+    };
+    
+    DimensionTrackingProvider trackingProvider(&requestedWidth, &requestedHeight);
+    DataWorker supersampleWorker(&trackingProvider, 100, 100, 2, DownsampleFilter::BOX);
+    
+    int signalCount = 0;
+    PixelBuffer* resultBuffer = nullptr;
+    QObject::connect(&supersampleWorker, &DataWorker::dataReady,
+        [&signalCount, &resultBuffer](const PixelBuffer& buffer) {
+            signalCount++;
+            resultBuffer = new PixelBuffer(buffer);
+        });
+    
+    // Request generation
+    supersampleWorker.requestGeneration(-1.0, 1.0, -1.0, 1.0);
+    
+    // Wait for completion
+    auto startTime = std::chrono::steady_clock::now();
+    while (signalCount == 0 && 
+           std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now() - startTime).count() < 1000) {
+        processEvents(10);
+    }
+    
+    ASSERT_EQ(signalCount, 1) << "Expected dataReady signal";
+    
+    // Provider should receive 2x dimensions
+    EXPECT_EQ(requestedWidth, 200) << "Provider should receive supersampled width";
+    EXPECT_EQ(requestedHeight, 200) << "Provider should receive supersampled height";
+    
+    // Result should be downsampled to target dimensions
+    ASSERT_NE(resultBuffer, nullptr);
+    EXPECT_EQ(resultBuffer->getWidth(), 100) << "Result should be downsampled to target width";
+    EXPECT_EQ(resultBuffer->getHeight(), 100) << "Result should be downsampled to target height";
+    
+    delete resultBuffer;
+}
+
+TEST_F(DataWorkerTest, SupersamplingFactor4ProducesCorrectDimensions) {
+    int requestedWidth = 0;
+    int requestedHeight = 0;
+    
+    class DimensionTrackingProvider : public IDataProvider {
+    public:
+        int* width;
+        int* height;
+        
+        DimensionTrackingProvider(int* w, int* h) : width(w), height(h) {}
+        
+        std::unique_ptr<PixelBuffer> generateData(
+            long double, long double, long double, long double, int w, int h) override {
+            *width = w;
+            *height = h;
+            return std::make_unique<PixelBuffer>(w, h);
+        }
+    };
+    
+    DimensionTrackingProvider trackingProvider(&requestedWidth, &requestedHeight);
+    DataWorker supersampleWorker(&trackingProvider, 100, 100, 4, DownsampleFilter::BILINEAR);
+    
+    int signalCount = 0;
+    PixelBuffer* resultBuffer = nullptr;
+    QObject::connect(&supersampleWorker, &DataWorker::dataReady,
+        [&signalCount, &resultBuffer](const PixelBuffer& buffer) {
+            signalCount++;
+            resultBuffer = new PixelBuffer(buffer);
+        });
+    
+    // Request generation
+    supersampleWorker.requestGeneration(-1.0, 1.0, -1.0, 1.0);
+    
+    // Wait for completion
+    auto startTime = std::chrono::steady_clock::now();
+    while (signalCount == 0 && 
+           std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now() - startTime).count() < 1000) {
+        processEvents(10);
+    }
+    
+    ASSERT_EQ(signalCount, 1) << "Expected dataReady signal";
+    
+    // Provider should receive 4x dimensions
+    EXPECT_EQ(requestedWidth, 400) << "Provider should receive supersampled width";
+    EXPECT_EQ(requestedHeight, 400) << "Provider should receive supersampled height";
+    
+    // Result should be downsampled to target dimensions
+    ASSERT_NE(resultBuffer, nullptr);
+    EXPECT_EQ(resultBuffer->getWidth(), 100) << "Result should be downsampled to target width";
+    EXPECT_EQ(resultBuffer->getHeight(), 100) << "Result should be downsampled to target height";
+    
+    delete resultBuffer;
+}
+
+TEST_F(DataWorkerTest, SupersamplingFactor1NoDownsampling) {
+    int requestedWidth = 0;
+    int requestedHeight = 0;
+    
+    class DimensionTrackingProvider : public IDataProvider {
+    public:
+        int* width;
+        int* height;
+        
+        DimensionTrackingProvider(int* w, int* h) : width(w), height(h) {}
+        
+        std::unique_ptr<PixelBuffer> generateData(
+            long double, long double, long double, long double, int w, int h) override {
+            *width = w;
+            *height = h;
+            return std::make_unique<PixelBuffer>(w, h);
+        }
+    };
+    
+    DimensionTrackingProvider trackingProvider(&requestedWidth, &requestedHeight);
+    DataWorker noSupersampleWorker(&trackingProvider, 100, 100, 1, DownsampleFilter::BOX);
+    
+    int signalCount = 0;
+    QObject::connect(&noSupersampleWorker, &DataWorker::dataReady,
+        [&signalCount](const PixelBuffer&) {
+            signalCount++;
+        });
+    
+    // Request generation
+    noSupersampleWorker.requestGeneration(-1.0, 1.0, -1.0, 1.0);
+    
+    // Wait for completion
+    auto startTime = std::chrono::steady_clock::now();
+    while (signalCount == 0 && 
+           std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now() - startTime).count() < 1000) {
+        processEvents(10);
+    }
+    
+    ASSERT_EQ(signalCount, 1) << "Expected dataReady signal";
+    
+    // With factor=1, no supersampling, dimensions should match target
+    EXPECT_EQ(requestedWidth, 100) << "Provider should receive target width";
+    EXPECT_EQ(requestedHeight, 100) << "Provider should receive target height";
+}
+
+// ============================================================================
 // Performance Tests
 // ============================================================================
 
 TEST_F(DataWorkerTest, MinimalOverheadForThreadCommunication) {
     // Create provider with no delay
     MockDataProvider fastProvider(0, 0);
-    DataWorker fastWorker(&fastProvider, 100, 100);
+    DataWorker fastWorker(&fastProvider, 100, 100, 1, DownsampleFilter::BOX);
     
     int signalCount = 0;
     QObject::connect(&fastWorker, &DataWorker::dataReady,

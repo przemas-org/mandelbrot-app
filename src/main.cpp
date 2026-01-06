@@ -89,7 +89,9 @@ int main(int argc, char *argv[]) {
     
     // Create MockDataProvider with simulated delay (100-300ms)
     // MockDataProvider* dataProvider = new MockDataProvider(100, 300);
-    auto dataProvider = new MandelbrotDataProvider(config.viewportWidth, config.viewportHeight);
+    auto dataProvider = new MandelbrotDataProvider(
+        config.viewportWidth * config.supersamplingFactor,
+        config.viewportHeight * config.supersamplingFactor);
     
     // Create main window with error handling
     try {

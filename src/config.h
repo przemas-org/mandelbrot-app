@@ -4,6 +4,14 @@
 #include <string>
 
 /**
+ * @brief Downsampling filter types for supersampling antialiasing
+ */
+enum class DownsampleFilter {
+    BOX,        ///< Box filter (simple averaging of all pixels in block)
+    BILINEAR    ///< Bilinear interpolation (weighted interpolation for smoother results)
+};
+
+/**
  * @brief Application configuration structure containing all runtime parameters
  * 
  * This struct holds all configurable parameters for the Dynamic Axis Rendering
@@ -16,21 +24,22 @@ struct AppConfig {
     int viewportHeight = 800;
     
     // Coordinate system
-    long double initialXMin = -2.0;
-    long double initialXMax = 1.0;
-    long double initialYMin = -1.5;
-    long double initialYMax = 1.5;
+    double initialXMin = -2.0;
+    double initialXMax = 1.0;
+    double initialYMin = -1.5;
+    double initialYMax = 1.5;
     
     // Zoom settings
-    long double zoomStepFactor = 1.2;
-    long double minZoomLevel = 0.1;
-    long double maxZoomLevel = 100000000000.0;
+    double zoomStepFactor = 1.2;
+    double minZoomLevel = 0.1;
+    double maxZoomLevel = 10000000000000.0;
     
     // Refresh settings
-    int refreshDelayMs = 1500;
+    int refreshDelayMs = 700;
     
-    // Antialiasing settings
-    int msaaSamples = 4;  // Multisample anti-aliasing samples (0=disabled, 4/8/16=quality levels)
+    // Supersampling antialiasing settings
+    int supersamplingFactor = 2;  // Supersampling factor (1=disabled, 2=2x, 4=4x)
+    DownsampleFilter supersamplingFilter = DownsampleFilter::BILINEAR;  // Downsampling filter type
     
     /**
      * @brief Factory method to create configuration with default values

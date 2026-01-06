@@ -66,6 +66,12 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config, IDa
     , m_refreshManager(nullptr)
     , m_dataWorker(nullptr)
 {
+    // Configure OpenGL surface format before context creation
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    setFormat(format);
+
     // Constructor - OpenGL initialization happens in initializeGL()
     // Synchronize CoordinateMapper with initial ViewportState
     syncCoordinateMapper();
@@ -78,9 +84,10 @@ ViewportRenderer::ViewportRenderer(QWidget* parent, const AppConfig& config, IDa
     // Parent is 'this' so Qt ownership will handle cleanup
     m_refreshManager = new DataRefreshManager(&m_viewportState, config, this);
     
-    // Create DataWorker (DAR-12)
+    // Create DataWorker (DAR-12) with supersampling configuration
     // Parent is 'this' so Qt ownership will handle cleanup
-    m_dataWorker = new DataWorker(dataProvider, config.viewportWidth, config.viewportHeight, this);
+    m_dataWorker = new DataWorker(dataProvider, config.viewportWidth, config.viewportHeight,
+                                 config.supersamplingFactor, config.supersamplingFilter, this);
     
     // Connect DataRefreshManager to DataWorker
     connect(m_refreshManager, &DataRefreshManager::refreshRequested,

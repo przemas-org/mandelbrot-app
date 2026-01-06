@@ -7,6 +7,7 @@
 #include <atomic>
 #include "data_provider.h"
 #include "pixel_buffer.h"
+#include "../config.h"
 
 /**
  * @brief Background worker thread for data generation
@@ -60,6 +61,8 @@ public:
      * @param provider Pointer to IDataProvider for data generation (not owned)
      * @param viewportWidth Width of pixel buffer to generate
      * @param viewportHeight Height of pixel buffer to generate
+     * @param supersamplingFactor Supersampling factor (1=disabled, 2=2x, 4=4x)
+     * @param supersamplingFilter Downsampling filter to use
      * @param parent Parent QObject for Qt ownership hierarchy (optional)
      * 
      * Initializes:
@@ -71,6 +74,8 @@ public:
     explicit DataWorker(IDataProvider* provider, 
                        int viewportWidth, 
                        int viewportHeight,
+                       int supersamplingFactor,
+                       DownsampleFilter supersamplingFilter,
                        QObject* parent = nullptr);
     
     /**
@@ -101,7 +106,7 @@ public slots:
      * 
      * Thread-safe: Uses mutex and atomic operations.
      */
-    void requestGeneration(long double xMin, long double xMax, long double yMin, long double yMax);
+    void requestGeneration(double xMin, double xMax, double yMin, double yMax);
     
     /**
      * @brief Cancel current generation request
@@ -123,6 +128,15 @@ public slots:
      * Should be called when viewport is resized.
      */
     void setViewportDimensions(int width, int height);
+    
+    /**
+     * @brief Update supersampling configuration
+     * @param factor Supersampling factor (1=disabled, 2=2x, 4=4x)
+     * @param filter Downsampling filter to use
+     * 
+     * Thread-safe method to update supersampling settings.
+     */
+    void setSupersamplingConfig(int factor, DownsampleFilter filter);
 
 signals:
     /**
@@ -166,12 +180,14 @@ private slots:
      * 
      * Note: Always runs on worker thread, not UI thread.
      */
-    void performGeneration(long double xMin, long double xMax, long double yMin, long double yMax, int requestId);
+    void performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId);
 
 private:
     IDataProvider* m_provider;           ///< Data provider (not owned, must outlive this object)
-    int m_viewportWidth;                 ///< Width of generated pixel buffers
-    int m_viewportHeight;                ///< Height of generated pixel buffers
+    int m_viewportWidth;                 ///< Width of generated pixel buffers (target size)
+    int m_viewportHeight;                ///< Height of generated pixel buffers (target size)
+    int m_supersamplingFactor;           ///< Supersampling factor (1=disabled, 2=2x, 4=4x)
+    DownsampleFilter m_supersamplingFilter; ///< Downsampling filter type
     QThread* m_workerThread;             ///< Worker thread (owned, not actually used but kept for future enhancement)
     std::atomic<int> m_currentRequestId; ///< Current request ID for cancellation
     QMutex m_requestMutex;               ///< Protects request queuing

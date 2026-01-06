@@ -1,4 +1,5 @@
 #include "data_worker.h"
+#include "../rendering/downsampler.h"
 #include <QMetaObject>
 #include <QTimer>
 #include <iostream>
@@ -7,11 +8,15 @@
 DataWorker::DataWorker(IDataProvider* provider, 
                        int viewportWidth, 
                        int viewportHeight,
+                       int supersamplingFactor,
+                       DownsampleFilter supersamplingFilter,
                        QObject* parent)
     : QObject(parent)
     , m_provider(provider)
     , m_viewportWidth(viewportWidth)
     , m_viewportHeight(viewportHeight)
+    , m_supersamplingFactor(supersamplingFactor)
+    , m_supersamplingFilter(supersamplingFilter)
     , m_workerThread(new QThread())
     , m_currentRequestId(0)
 {
@@ -34,7 +39,7 @@ DataWorker::~DataWorker() {
     delete m_workerThread;
 }
 
-void DataWorker::requestGeneration(long double xMin, long double xMax, long double yMin, long double yMax) {
+void DataWorker::requestGeneration(double xMin, double xMax, double yMin, double yMax) {
     QMutexLocker locker(&m_requestMutex);
     
     // Increment request ID to invalidate any in-flight requests
@@ -59,7 +64,13 @@ void DataWorker::setViewportDimensions(int width, int height) {
     m_viewportHeight = height;
 }
 
-void DataWorker::performGeneration(long double xMin, long double xMax, long double yMin, long double yMax, int requestId) {
+void DataWorker::setSupersamplingConfig(int factor, DownsampleFilter filter) {
+    QMutexLocker locker(&m_requestMutex);
+    m_supersamplingFactor = factor;
+    m_supersamplingFilter = filter;
+}
+
+void DataWorker::performGeneration(double xMin, double xMax, double yMin, double yMax, int requestId) {
     // Check if this request is still current before starting
     if (requestId != m_currentRequestId.load()) {
         // Request was cancelled, don't proceed
@@ -67,10 +78,14 @@ void DataWorker::performGeneration(long double xMin, long double xMax, long doub
     }
     
     try {
-        // Call data provider to generate pixel buffer
+        // Calculate dimensions based on supersampling factor
+        int generateWidth = m_viewportWidth * m_supersamplingFactor;
+        int generateHeight = m_viewportHeight * m_supersamplingFactor;
+        
+        // Call data provider to generate pixel buffer at supersampled resolution
         std::unique_ptr<PixelBuffer> buffer = m_provider->generateData(
             xMin, xMax, yMin, yMax,
-            m_viewportWidth, m_viewportHeight
+            generateWidth, generateHeight
         );
         
         // Check if request is still current after generation
@@ -105,11 +120,11 @@ void DataWorker::performGeneration(long double xMin, long double xMax, long doub
             return;
         }
         
-        // Check dimensions match
-        if (buffer->getWidth() != m_viewportWidth || buffer->getHeight() != m_viewportHeight) {
-            QString errorMsg = QString("Generated buffer dimensions (%1×%2) don't match expected (%3×%4)")
+        // Check dimensions match expected supersampled size
+        if (buffer->getWidth() != generateWidth || buffer->getHeight() != generateHeight) {
+            QString errorMsg = QString("Generated buffer dimensions (%1×%2) don't match expected supersampled size (%3×%4)")
                 .arg(buffer->getWidth()).arg(buffer->getHeight())
-                .arg(m_viewportWidth).arg(m_viewportHeight);
+                .arg(generateWidth).arg(generateHeight);
             std::cerr << "Error: " << errorMsg.toStdString() << std::endl;
             
             // Emit error signal from UI thread
@@ -119,11 +134,33 @@ void DataWorker::performGeneration(long double xMin, long double xMax, long doub
             return;
         }
         
-        // Success - emit the buffer from UI thread
-        // Create a copy to capture in lambda
-        PixelBuffer bufferCopy = *buffer;
-        QMetaObject::invokeMethod(this, [this, bufferCopy]() {
-            emit dataReady(bufferCopy);
+        // Apply downsampling if supersampling is enabled
+        PixelBuffer finalBuffer;
+        if (m_supersamplingFactor > 1) {
+            // Downsample to target viewport size
+            finalBuffer = Downsampler::downsample(*buffer, m_supersamplingFactor, m_supersamplingFilter);
+            
+            // Validate downsampled buffer dimensions
+            if (finalBuffer.getWidth() != m_viewportWidth || finalBuffer.getHeight() != m_viewportHeight) {
+                QString errorMsg = QString("Downsampled buffer dimensions (%1×%2) don't match viewport size (%3×%4)")
+                    .arg(finalBuffer.getWidth()).arg(finalBuffer.getHeight())
+                    .arg(m_viewportWidth).arg(m_viewportHeight);
+                std::cerr << "Error: " << errorMsg.toStdString() << std::endl;
+                
+                // Emit error signal from UI thread
+                QMetaObject::invokeMethod(this, [this, errorMsg]() {
+                    emit generationError(errorMsg);
+                }, Qt::QueuedConnection);
+                return;
+            }
+        } else {
+            // No supersampling, use buffer as-is
+            finalBuffer = *buffer;
+        }
+        
+        // Success - emit the final buffer from UI thread
+        QMetaObject::invokeMethod(this, [this, finalBuffer]() {
+            emit dataReady(finalBuffer);
         }, Qt::QueuedConnection);
         
     } catch (const std::exception& e) {

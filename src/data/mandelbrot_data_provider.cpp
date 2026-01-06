@@ -5,7 +5,7 @@ MandelbrotDataProvider::MandelbrotDataProvider(int width, int height)
         std::thread::hardware_concurrency(),
         static_cast<std::uint32_t>(width),
         static_cast<std::uint32_t>(height),
-        16300,
+        24000,
     }) {
 }
 

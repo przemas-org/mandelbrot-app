@@ -14,7 +14,7 @@ protected:
     static constexpr long double INITIAL_Y_MIN = -1.5;
     static constexpr long double INITIAL_Y_MAX = 1.5;
     static constexpr long double MIN_ZOOM = 0.1;
-    static constexpr long double MAX_ZOOM = 100000000000.0;
+    static constexpr long double MAX_ZOOM = 10000000000000.0;
     
     // Tolerance for floating-point comparisons
     static constexpr long double EPSILON = 1e-10;
