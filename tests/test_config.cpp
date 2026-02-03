@@ -31,7 +31,7 @@ TEST_F(AppConfigTest, CreateDefaultReturnsExpectedValues) {
     EXPECT_DOUBLE_EQ(config.initialYMax, 1.5);
     EXPECT_DOUBLE_EQ(config.zoomStepFactor, 1.2);
     EXPECT_DOUBLE_EQ(config.minZoomLevel, 0.1);
-    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 10000000000000.0);
+    EXPECT_DOUBLE_EQ(config.maxZoomLevel, 100000000000000000.0);
     EXPECT_EQ(config.refreshDelayMs, 700);
 }
 

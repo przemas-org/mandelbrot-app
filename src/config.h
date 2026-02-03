@@ -22,7 +22,7 @@ struct AppConfig {
     // Viewport settings
     int viewportWidth = 800;
     int viewportHeight = 800;
-    
+
     // Coordinate system
     double initialXMin = -2.0;
     double initialXMax = 1.0;
@@ -32,7 +32,7 @@ struct AppConfig {
     // Zoom settings
     double zoomStepFactor = 1.2;
     double minZoomLevel = 0.1;
-    double maxZoomLevel = 10000000000000.0;
+    double maxZoomLevel = 100000000000000000.0;
     
     // Refresh settings
     int refreshDelayMs = 700;

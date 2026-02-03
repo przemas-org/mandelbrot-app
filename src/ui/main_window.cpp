@@ -106,6 +106,7 @@ void MainWindow::setupToolBar() {
     m_coordinateLabel->setMinimumWidth(400);  // Prevent layout jumping during updates
     m_coordinateLabel->setStyleSheet("QLabel { padding: 5px; }");
     m_coordinateLabel->setToolTip(tr("Current viewport coordinate bounds"));
+    m_coordinateLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_toolbar->addWidget(m_coordinateLabel);
     
     // Add spacer for better layout
@@ -136,10 +137,10 @@ void MainWindow::setupToolBar() {
 void MainWindow::updateCoordinateDisplay(long double xMin, long double xMax, long double yMin, long double yMax, long double zoomLevel) {
     // Format coordinates with 3 decimal places (DAR-14)
     QString coordText = QString("X: [%1, %2]  Y: [%3, %4]")
-        .arg(xMin, 0, 'f', 10)
-        .arg(xMax, 0, 'f', 10)
-        .arg(yMin, 0, 'f', 10)
-        .arg(yMax, 0, 'f', 10);
+        .arg(xMin, 0, 'f', 16)
+        .arg(xMax, 0, 'f', 16)
+        .arg(yMin, 0, 'f', 16)
+        .arg(yMax, 0, 'f', 16);
     
     m_coordinateLabel->setText(coordText);
     
