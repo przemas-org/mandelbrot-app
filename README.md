@@ -1,6 +1,6 @@
-# Dynamic Axis Rendering Application
+# Mandelbrot Set Rendering Application
 
-A Linux desktop application that renders RGB pixel buffers using OpenGL acceleration, supporting interactive zoom and pan operations with dynamic data refresh.
+A Linux desktop application that calculates Mandelbrot Set and renders its RGB pixel representation using OpenGL acceleration, supporting interactive zoom and pan operations with dynamic data refresh.
 
 ## Build Requirements
 
@@ -31,7 +31,7 @@ cmake --build .
 
 ```bash
 cd /home/przemas/proj/dynamic_axis_rendering/build/Debug
-./dynamic_axis
+./mandelbrot_app
 ```
 
 ## Running Tests
